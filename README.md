@@ -69,6 +69,11 @@ Rerun the explanation job only to explain other proteins or models; it needs the
 Push `explorer/index.html` to `main`; the workflow publishes it (set Settings > Pages > Source to GitHub Actions once). Without the
 cluster-only tables the stacker and GNN-logit panels read "not exported".
 
+## Author
+
+Bjoern Oest Hansen ([@bjoernoest](https://github.com/bjoernoest)).
+
 ## Rebuilding this folder
 
-This folder is generated from the development tree by `scripts/build_vantago.py`; changes belong there, then run it again.
+This folder is generated from the development tree by `scripts/build_vantago.py`; changes belong there, then run it again. The
+builder keeps `.git`, so a rebuild appears as `git status` here.
