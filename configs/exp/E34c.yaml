@@ -1,0 +1,3 @@
+exp_id: E34c
+description: E34 + MF / CC terms (E33c was the best E33 variant) (WP9; needs the domains stage)
+model: {hetero: true, hetero_parts: [bp, mfcc], prototype: false, label_input: false, mfcc_dropout: 0.3, aggr: attn, combine: concat, gate: true}

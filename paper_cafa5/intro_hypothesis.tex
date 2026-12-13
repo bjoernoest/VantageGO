@@ -1,0 +1,120 @@
+% intro_hypothesis.tex -- draft, 2026-11-19
+% Replaces the Introduction of main.tex and adds "Hypotheses" and "Design rationale".
+% Uses \todo and \wF from main.tex. New bib keys are in refs_additions.bib.
+% Every \todo marks something only you can fill in or confirm.
+
+\section{Introduction}
+
+Fewer than 0.1\% of the roughly 146 million sequences in UniProtKB had experimentally supported Gene Ontology (GO)
+annotations in early 2019~\cite{you2019netgo}, and sequencing has outpaced experiments since. Computational function
+prediction is therefore the main route to annotating most proteins, and the community checks it prospectively. In the
+Critical Assessment of Functional Annotation (CAFA), methods predict GO terms for target proteins at a time $t_0$ and are
+scored on the experimental annotations the proteins gain afterwards~\cite{radivojac2013,jiang2016,zhou2019}. Proteins are
+scored in settings defined by what was known at $t_0$: no knowledge (NK), limited knowledge (LK) and, new in CAFA5,
+partial knowledge (PK), where a protein already has annotations in the aspect and is scored on the terms it gains~\cite{cafa5report}.
+
+The fifth challenge ran on Kaggle with 1,625 teams. Its organisers report that the best methods beat all earlier CAFA
+methods, most clearly in NK and LK, and credit protein language models, predicted structures and the growth of experimental
+annotation. PK holds most of the newly accumulated annotations (69.7\%) and is where methods do worst~\cite{cafa5report}.
+
+Biological process (BPO) is the aspect where sequence alone carries least. In our own sequence-only fusion BPO reaches
+\wF{} 0.37--0.41 on NK and LK, against 0.51--0.61 for molecular function (Table~\ref{tab:main}). A process term states
+what a protein contributes to together with other proteins, not what its fold can do on its own, so context, meaning
+which proteins it works with, should carry information that the sequence does not~\cite{kulmanov2018,kulmanov2024}.
+
+\paragraph{What is being done.} Three kinds of evidence are used. \emph{Sequence similarity:} BLAST transfer and the
+frequency baseline (Naive) are the CAFA reference points; in CAFA5 the organisers' ProtT5 nearest-neighbour baseline set a
+higher floor than both in most evaluations~\cite{cafa5report}. \emph{Protein language models:} per-protein embeddings from
+ProtT5~\cite{elnaggar2022} and ESM are now the default input; NetGO~3.0, for example, replaced a recurrent sequence
+component by a logistic regression on ESM-1b embeddings~\cite{wang2023}. \emph{Interaction networks,} used through guilt by
+association. NetGO combined STRING networks of more than 2,000 species with sequence evidence in a learning-to-rank
+framework and improved BPO and CCO by 14\% and 3\% AUPR over its sequence-based predecessor~\cite{you2019netgo}; NetGO~2.0
+added literature and a sequence network and improved BPO and CCO further~\cite{yao2021}; DeepGraphGO trained a single graph
+neural network over the interaction networks of many species together with sequence-derived domain features~\cite{you2021}.
+
+The CAFA5 leaderboard shows the same mix. The first-ranked team, GOCurator, is NetGO~4.0, which integrates sequences,
+structures, networks and text~\cite{netgo4}. ProtBoost, ranked second, stacks gradient-boosted and neural predictors built
+on ProtT5 and ESM2 embeddings with a graph convolutional network that runs over the GO graph, not over a protein
+network~\cite{chervov2024}. Literature-derived features were used by the first- and fourth-ranked solutions~\cite{chervov2024}.
+
+\paragraph{What is missing.} The leaderboard ranks whole systems, so it cannot say what a network adds once a strong
+language-model predictor and the similarity baselines are already in the ensemble. The network gains cited above were
+mostly measured against sequence components that predate language models~\cite{you2019netgo,yao2021,you2021}. Network-based
+gains are also easy to over-read. Gillis and Pavlidis showed that how multifunctional a gene is, a property encoded in
+network connectivity, predicts function on its own and can drive much of the apparent success of guilt by
+association~\cite{gillis2011,gillis2012}. And any model that passes neighbours' annotations into a protein's prediction risks
+leakage when the protein's own labels can reach its input~\cite{shi2021}. A fair test needs the official protocol and
+baselines, a network component with no access to the target's own labels, and controls for connectivity.
+
+\paragraph{This study.} We add one network component, a graph neural network on STRING v11.5, to a sequence fusion on the
+CAFA5 data, and score it with the official PK-aware evaluator~\cite{piovesan2024,cafaevalpk} against the released
+baselines~\cite{cafa5eval}. The component's three design choices (confidence-aware aggregation, a shared-partner relation,
+and hiding a protein's own labels) were fixed on a seven-species validation study and are not re-tuned here, so CAFA5 is a
+transfer test. We make three contributions: (i) an estimate, per aspect and per knowledge setting, of what the network adds to
+a sequence fusion; (ii) tests of four hypotheses about where it should help and whether the gain is real association rather
+than connectivity bias (Section~\ref{sec:hyp}); (iii) a scoring harness checked against the released baselines
+\todo{only once the reproduction gate passes}.
+\todo{One-sentence version for the abstract and intro end: ``On the external CAFA5 data and without re-tuning, a STRING graph
+neural network adds X to Y over a ProtT5/BLAST/kNN fusion, mostly for [aspects] and [setting], and the gain
+[survives / does not survive] a degree-preserving control.''}
+
+\section{Hypotheses}\label{sec:hyp}
+Let $\Delta^{o}_{s}$ be the \wF{} of the fusion with the GNN minus the \wF{} of the same fusion without it, for ontology
+$o$ and setting $s\in\{\mathrm{NK},\mathrm{LK}\}$; we compute it with and without the non-experimental annotations, which the
+organisers found among the strongest baselines for \textit{F}\textsubscript{max} but with high misinformation~\cite{cafa5report}.
+The null hypothesis is $\Delta^{o}_{s}\le 0$ or within paired-bootstrap noise (resampling proteins).
+
+\paragraph{H1, aspect.} The network adds more for BPO and CCO than for MFO: $\Delta^{\mathrm{BPO}},\Delta^{\mathrm{CCO}}>\Delta^{\mathrm{MFO}}$.
+\emph{Reason:} molecular function is mostly fixed by domains and local structure, which language-model embeddings and
+homology already capture; process and compartment are properties of context that interaction partners share. We make no
+prediction about BPO against CCO. \emph{Refuted if} the MFO gain is not smaller than both, outside the bootstrap interval.
+
+\paragraph{H2, complementarity to homology.} $\Delta$ is larger for targets that have no close relative among the training
+proteins. \emph{Reason:} neighbour evidence is independent of sequence similarity, so it should matter most where
+similarity transfer fails and be redundant where it works. \emph{Test:} stratify targets by their highest ProtT5 cosine
+similarity to a training protein (terciles) and report $\Delta$ per stratum. \emph{Refuted if} $\Delta$ is flat or rises with
+similarity.
+
+\paragraph{H3, knowledge setting and study bias.} $\Delta$ is larger in LK than in NK because LK proteins are better
+studied, hence better connected, with better annotated neighbours, and not because of anything the model knows about the
+protein itself (its own labels are hidden). \emph{Test:} compare NK and LK within strata of STRING degree and of the share of
+annotated neighbours. \emph{Refuted if} the LK--NK difference persists after matching.
+
+\paragraph{H4, association, not connectivity.} The gain comes from which proteins are linked, not from how many links a
+protein has. \emph{Controls:} (a) retrain on a network with the same degree sequence and randomly rewired edges, and
+(b) restrict STRING to channels that do not come from text mining or curated databases, since those can reflect the same
+literature that curators use for GO. \emph{Prediction:} rewiring removes most of $\Delta$; the restricted network keeps part
+of it. \emph{Refuted if} the rewired network keeps most of $\Delta$ (then the gain is a multifunctionality prior,
+as in~\cite{gillis2011}) or if the restricted network keeps none (then the gain is circular).
+
+\todo{State which of H1--H4 were written down before the CAFA5 final ground truth was first scored. Table~\ref{tab:main} was
+seen before this section, so any hypothesis not fixed earlier, in the thesis or in a plan file with a date, is exploratory and
+should be labelled so. H1 and H2 follow from the literature; H3 and H4 are the controls a reviewer will ask for.}
+\todo{Status of the current runs against the hypotheses (single runs, no intervals): in the fusion without non-experimental
+annotations $\Delta$ is +0.016 / +0.029 (BPO NK / LK), +0.007 / +0.011 (MFO), +0.017 / +0.025 (CCO). With them it is
++0.006 / +0.017, +0.002 / +0.011 and +0.001 / +0.020. This is consistent with H1 for MFO, shows CCO as large as BPO in the
+fusion, and gives larger LK than NK everywhere (H3). H2 and H4 need new analyses and one new training run (rewired network).}
+
+\section{Design rationale}
+We ask what the network adds to an ensemble, so the comparison is between fusions with and without it, not between the GNN
+and a sequence model alone. The fusion is an unweighted mean of component scores, so no weight is tuned on the final ground
+truth. The cost is that the estimate describes a naive ensemble; a fitted stacker, as in ProtBoost~\cite{chervov2024}, could
+shift it either way.
+
+\paragraph{Architecture.} The GNN is a relational graph convolutional network~\cite{schlichtkrull2018,kipf2017} with one
+weight per relation (STRING, shared partners) and a self weight, over ProtT5 and taxon features, plus a guilt-by-association
+term added to the logit.
+
+\paragraph{Confidence-aware aggregation.} Dividing neighbour weights by their sum plus one, instead of by their sum, lets
+the total evidence decide: a protein whose only neighbour is linked just above the 0.4 cutoff gets a weak vote, not the
+full-strength vote of a protein with many strong neighbours.
+
+\paragraph{Shared-partner relation.} STRING edges are sparse and uneven for understudied proteins. Two proteins that share
+many partners often act in the same complex or process without a direct edge. Inverse-document-frequency weighting
+discounts partners that connect to everything, which are the hubs whose links reflect multifunctionality
+rather than specific function~\cite{gillis2011}. \todo{cite the thesis chapter or experiment that selected E47r.}
+
+\paragraph{Hiding own labels.} Computing the guilt-by-association term without self-loops keeps a protein's annotations out
+of its own prediction. Without this, a model can learn to copy its input during training and then meets NK proteins that have
+no labels at inference, the leakage and train--test mismatch that masked-label training was designed to avoid~\cite{shi2021}.
+\todo{cite the thesis result for E38b if it measured this.}

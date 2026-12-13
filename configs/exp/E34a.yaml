@@ -1,0 +1,3 @@
+exp_id: E34a
+description: E34 with mean aggregation (concat + gate only, no neighbour attention) (WP9)
+model: {hetero: true, hetero_parts: [bp], prototype: false, label_input: false, aggr: mean, combine: concat, gate: true}

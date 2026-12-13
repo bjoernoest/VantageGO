@@ -1,0 +1,5 @@
+exp_id: E13
+description: E11 + STRING database + textmining channels (LEAKAGE QUANTIFICATION ONLY, rule L1)
+model: {prototype: true, label_input: true}
+data:
+  relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, string_database, string_textmining]

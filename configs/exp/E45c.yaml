@@ -1,0 +1,3 @@
+exp_id: E45c
+description: E31 with confidence-aware aggregation - edge weight / (sum of the receiver's weights + 1), so a relation's message scales with the receiver's total edge confidence instead of always being a full mean
+model: {prototype: true, label_input: true, rel_dropout: 0.25, agg_shrink: 1.0}

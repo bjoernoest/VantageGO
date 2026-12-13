@@ -1,0 +1,3 @@
+exp_id: E33c
+description: E33a + MF / CC terms (experimental MF/CC annotations at the split start, MF/CC DAG); 30% of the genes lose their MF/CC edges per step (NK targets have none) (WP8; needs the domains stage)
+model: {hetero: true, hetero_parts: [bp, mfcc], prototype: false, label_input: false, mfcc_dropout: 0.3}

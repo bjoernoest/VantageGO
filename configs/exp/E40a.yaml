@@ -1,0 +1,4 @@
+exp_id: E40a
+description: E38a (sequence residual) + the pool proteins as nodes linked by homology_pool / plm_knn_pool; the pool seeds get their out-of-fold B4m scores as residual (plan_diagnosis.md Phase 3.2; needs the oof stage and gobp.graph.pool_edges, WITH_POOL=1; bar B4m)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, seq_residual: true}
+data: {pool: true, pool_nodes: true, relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, homology_pool, plm_knn_pool]}

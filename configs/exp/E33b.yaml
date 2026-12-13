@@ -1,0 +1,3 @@
+exp_id: E33b
+description: E33a + Pfam domains (gene-domain, domain-domain within a clan) (WP8; needs the domains stage)
+model: {hetero: true, hetero_parts: [bp, domains], prototype: false, label_input: false}

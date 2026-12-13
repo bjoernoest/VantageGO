@@ -1,0 +1,30 @@
+# data, run outputs, predictions, logs: anything big stays out (the pipeline writes them below the repository root)
+data/
+data_*/*
+!data_cafa5/
+data_cafa5/*
+!data_cafa5/processed/
+data_cafa5/processed/*
+!data_cafa5/processed/terms_*.tsv
+!data_cafa5stack/
+!data_cafa5stack/folds.tsv.gz
+runs_*/
+logs/
+jobs/
+scripts/slurm/site.env
+reports/**/predictions*.tsv
+reports/**/eval/
+*.npz
+*.npy
+*.pt
+*.pkl
+*.gz
+!data_cafa5stack/folds.tsv.gz
+__pycache__/
+*.egg-info/
+
+# --- the explanation run's tables, which the explorer is built from (last, so they win over the rules above)
+!data_cafa5stack/ext/
+data_cafa5stack/ext/*
+!data_cafa5stack/ext/explain/
+!data_cafa5stack/ext/explain/**

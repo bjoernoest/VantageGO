@@ -1,0 +1,4 @@
+exp_id: E26
+description: E11 with all Arabidopsis training labels hidden (new-genome transfer); judge on Arabidopsis NK+LK
+model: {prototype: true, label_input: true}
+data: {hide_labels: [arabidopsis]}

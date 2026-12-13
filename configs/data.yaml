@@ -1,0 +1,552 @@
+# Pinned data versions and download manifest (PLAN.md Sections 3-4). Verified 2026-10-04.
+# BioGRID N=234 (zip member dated 2024-05-31; 4.4.235 is July 2024); STRING dates = server Last-Modified. See DECISIONS.md.
+
+t0: "2024-06-14"
+uniprot_release: "2026_04"   # UniProt release of every current_release file (released 2026-11-04); 2026_03 for the 3-species runs
+ontology_release: "2024-06-17"
+species:
+  # role core: evaluated species (targets, IA, metrics), one joint dataset. role aux: training-only organisms (CAFA-lessons plan WP6):
+  # labelled proteins and graph nodes, never targets, never in IA or any metric. Order = species id (core first, then aux).
+  # prott5: per_proteome = UniProt's per-proteome ProtT5 file, sprot = the Swiss-Prot file plus local embedding of the rest
+  # (stage `embed`, GPU). partner_ids: GAF with/from database -> UniProt idmapping type (rule L10 partner resolution).
+  # Zebrafish (7955) is deliberately not here: its GOA feed (ZFIN import) swings by thousands of proteins between releases
+  # (experimental-BP proteins 4,324 / 1,137 / 2,871 / 4,621 / 3,537 in 2021-11 / 2022-07 / 2023-02 / 2024-06 / 2026-07), which
+  # would turn re-imported annotations into NK targets. See DECISIONS.md 2026-11-08.
+  human: {role: core, taxon: 9606, proteome: UP000005640, string_taxon: 9606, prott5: per_proteome}
+  yeast: {role: core, taxon: 559292, proteome: UP000002311, string_taxon: 4932, prott5: sprot}
+  arabidopsis: {role: core, taxon: 3702, proteome: UP000006548, string_taxon: 3702, prott5: per_proteome}
+  mouse: {role: core, taxon: 10090, proteome: UP000000589, string_taxon: 10090, prott5: per_proteome, partner_ids: {MGI: MGI}}
+  rat: {role: core, taxon: 10116, proteome: UP000002494, string_taxon: 10116, prott5: per_proteome, partner_ids: {RGD: RGD},
+        fallback_min_id: 0.9, fallback_min_cov: 0.7}  # STRING's rat genes are an older assembly: 98% / 90% leaves 22% unmapped, 90% / 70% 13%
+  fly: {role: core, taxon: 7227, proteome: UP000000803, string_taxon: 7227, prott5: sprot, partner_ids: {FB: FlyBase}}
+  worm: {role: core, taxon: 6239, proteome: UP000001940, string_taxon: 6239, prott5: per_proteome, partner_ids: {WB: WormBase}}
+  pombe: {role: aux, taxon: 284812, proteome: UP000002485, string_taxon: 284812, biogrid_taxon: 284812, prott5: sprot}
+  ecoli: {role: aux, taxon: 83333, proteome: UP000000625, string_taxon: 511145, biogrid_taxon: 511145, prott5: per_proteome}
+
+# Labels of the training-only organisms at the two split starts (aux_label_snapshots keys = core snapshot names). `goa`: GOA `old/`
+# release number; `go_archive`: file of a GO release archive. Rule L11: GAF rows dated (column 14) after the split's snapshot date
+# are dropped on top of picking the nearest release. `id_types`: UniProt idmapping types that carry the GAF's own ids.
+aux_label_snapshots:
+  pombe: {kind: go_archive, file: pombase.gaf.gz, id_types: [PomBase], dev: "2022-09-19", t0: "2024-06-17"}
+  ecoli: {kind: go_archive, file: ecocyc.gaf.gz, dev: "2022-09-19", t0: "2024-06-17"}
+
+# Interaction-source vintage per split (rule L2): every STRING / BioGRID release a split's graph uses must be dated no
+# later than the split's start snapshot (val: dev, 2022-09-16; test: t0). Sequence-derived relations are shared.
+graph_vintages:
+  val: {string: "v11.5", biogrid: "4.4.212"}
+  test: {string: "v12.0", biogrid: "4.4.234"}
+
+# GOA release number per species and snapshot (dev = 2022-09-16, t0 = 2024-06-14, t1 = 2026-07-08). Every core species uses the
+# release generated on the same day (GOA releases all species together). `all:<n>` = the core species' rows of the all-species
+# UniProt-GOA GAF release n, streamed (mouse at dev: GOA/old/MOUSE has no release between 193 = 2021-11-08 and 200 = 2023-02-02;
+# 211 = 2022-09-16 is the same day as the other species and is also the merged pool's source, fetched by scripts/fetch_pool_sources.sh).
+snapshots:
+  dev: {date: "2022-09-16", human: 213, yeast: 114, arabidopsis: 186, mouse: "all:211", rat: 199, fly: 114, worm: 114}
+  t0: {date: "2024-06-14", human: 223, yeast: 124, arabidopsis: 196, mouse: 209, rat: 209, fly: 124, worm: 124}
+  t1: {date: "2026-07-08", human: 237, yeast: 138, arabidopsis: 210, mouse: 223, rat: 223, fly: 138, worm: 138}
+
+# `gobp.annotations` compares, for every species with an `all:` entry, its own GOA file with its rows of the same-day all-species
+# release (t0: goa_mouse 209 vs goa_uniprot_all 221) and stops below this Jaccard of experimental BP pairs (annotation_stats.json).
+source_check_min_jaccard: 0.98
+
+# Releases between dev and t0 for the score-over-time analysis (CAFA-lessons plan WP2.2): every second GOA release, the same
+# release offset in all species (213/114/186/199 + k). Dates are read from the GAF headers (`!date-generated`).
+intermediate_snapshots:
+  i02: {date: "2023-02-07", human: 215, yeast: 116, arabidopsis: 188, mouse: 201, rat: 201, fly: 116, worm: 116}
+  i04: {date: "2023-05-18", human: 217, yeast: 118, arabidopsis: 190, mouse: 203, rat: 203, fly: 118, worm: 118}
+  i06: {date: "2023-09-21", human: 219, yeast: 120, arabidopsis: 192, mouse: 205, rat: 205, fly: 120, worm: 120}
+  i08: {date: "2024-02-09", human: 221, yeast: 122, arabidopsis: 194, mouse: 207, rat: 207, fly: 122, worm: 122}
+
+# Label history for temporal training (plan_diagnosis.md Phase 2 fix 1, `train.temporal`): a split trains on what was gained
+# between its history snapshot and its start (input = labels at the history snapshot, target = terms gained until the start),
+# the same task as its evaluation (input = labels at the start, target = terms gained until the end). The history window has
+# the length of the validation window (21 months): val dev 2022-09-16 - 21 months = h0, 2020-12-01 (every species released
+# that day: HUMAN 203, YEAST / FLY / WORM 104, ARABIDOPSIS 176, MOUSE / RAT 189; Last-Modified checked on the GOA FTP);
+# test: t0 - 21 months = dev. Only annotation tables are built for h0 (``interim/ann_h0.parquet``), like the intermediates.
+history_snapshots:
+  h0: {date: "2020-12-01", human: 203, yeast: 104, arabidopsis: 176, mouse: 189, rat: 189, fly: 104, worm: 104}
+split_history: {val: h0, test: dev}
+
+# Evidence-code label sets (plan Section 3 / E25). Parsing stores all 13 experimental codes.
+label_sets:
+  exp_noexpr: [EXP, IDA, IPI, IMP, IGI, TAS, IC, HTP, HDA, HMP, HGI]
+  cafa_full: [EXP, IDA, IPI, IMP, IGI, TAS, IC, HTP, HDA, HMP, HGI, IEP, HEP]
+  exp_strict: [EXP, IDA, IPI, IMP, IGI, HTP, HDA, HMP, HGI]
+  exp_noexpr_nohtp: [EXP, IDA, IPI, IMP, IGI, TAS, IC]
+default_label_set: exp_noexpr
+
+# Model-selection metric (early stopping, config choice, best baseline): pooled = NK+LK wFmax over the targets of
+# every species together (DECISIONS.md 2026-11-15); macro = mean over species (the three-species protocol).
+# A run can override it with train.selection.
+selection: pooled
+
+# Split variants (E20, E25): used as split name "val@<variant>"; built with `python -m gobp.splits --variant <name>`.
+variants:
+  cafa_full: {label_set: cafa_full}
+  exp_strict: {label_set: exp_strict}
+  exp_noexpr_nohtp: {label_set: exp_noexpr_nohtp}
+  no_upstream: {label_set: exp_noexpr, exclude_qualifier_prefix: acts_upstream_of}
+
+# Folders that may hold downloaded sentence-transformers model folders, named like the hub model without the organisation
+# (all-MiniLM-L6-v2/, S-PubMedBert-MS-MARCO/). Used before the data/raw/hf cache and the hub when they exist; $GOBP_TEXT_MODELS_DIR
+# (colon-separated) is searched first.
+text_model_dirs: [/home/sentence-transformer]
+
+# WP8 (E33): Pfam domains and the Pfam-to-GO mapping per graph vintage, dated no later than the split start
+# (val: 2022-09-16, test: 2024-06-14). Pfam 35.0 = 2021-11, 37.0 = 2024-05-28; pfam2go from the GO release archive
+# (the 2022-09-19 file carries version date 2022-03-16). Only MF / CC mappings are used (BP mappings would leak).
+# plan_next.md part B: merged annotation pool (experimental labels of every taxon for the sequence models; not graph nodes).
+# All-species UniProt-GOA release at each split start (211 = 2022-09-16, 221 = 2024-06-14); rule L11 date cut on top.
+# top_taxa: taxa with their own species id (most BP-annotated proteins at the validation start), the rest share one.
+pool:
+  gaf_releases: {dev: 211, t0: 221}
+  top_taxa: 8
+  exclude_taxa: []   # the core taxa are always excluded (their labels come from the species GAFs)
+
+domain_vintages:
+  val: {pfam: "35.0", pfam2go: "2022-09-19", snapshot: dev}
+  test: {pfam: "37.0", pfam2go: "2024-06-17", snapshot: t0}
+
+downloads:
+  - {name: go-basic, group: labels, kind: ontology, release: "2024-06-17", release_date: "2024-06-17", approx_mb: 31,
+     filename: go-basic.obo,
+     url: "https://release.geneontology.org/2024-06-17/ontology/go-basic.obo"}
+  - {name: goa_human_213, group: labels, kind: label, release: "213", release_date: "2022-09-16", approx_mb: 11,
+     filename: goa_human.gaf.213.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/HUMAN/goa_human.gaf.213.gz"}
+  - {name: goa_human_223, group: labels, kind: label, release: "223", release_date: "2024-06-14", approx_mb: 11,
+     filename: goa_human.gaf.223.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/HUMAN/goa_human.gaf.223.gz"}
+  - {name: goa_human_237, group: labels, kind: label, release: "237", release_date: "2026-07-08", approx_mb: 11,
+     filename: goa_human.gaf.237.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/HUMAN/goa_human.gaf.237.gz"}
+  - {name: goa_yeast_114, group: labels, kind: label, release: "114", release_date: "2022-09-16", approx_mb: 2,
+     filename: goa_yeast.gaf.114.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/YEAST/goa_yeast.gaf.114.gz"}
+  - {name: goa_yeast_124, group: labels, kind: label, release: "124", release_date: "2024-06-14", approx_mb: 2,
+     filename: goa_yeast.gaf.124.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/YEAST/goa_yeast.gaf.124.gz"}
+  - {name: goa_yeast_138, group: labels, kind: label, release: "138", release_date: "2026-07-08", approx_mb: 2,
+     filename: goa_yeast.gaf.138.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/YEAST/goa_yeast.gaf.138.gz"}
+  - {name: goa_arabidopsis_186, group: labels, kind: label, release: "186", release_date: "2022-09-16", approx_mb: 6,
+     filename: goa_arabidopsis.gaf.186.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/ARABIDOPSIS/goa_arabidopsis.gaf.186.gz"}
+  - {name: goa_arabidopsis_196, group: labels, kind: label, release: "196", release_date: "2024-06-14", approx_mb: 6,
+     filename: goa_arabidopsis.gaf.196.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/ARABIDOPSIS/goa_arabidopsis.gaf.196.gz"}
+  - {name: goa_arabidopsis_210, group: labels, kind: label, release: "210", release_date: "2026-07-08", approx_mb: 6,
+     filename: goa_arabidopsis.gaf.210.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/ARABIDOPSIS/goa_arabidopsis.gaf.210.gz"}
+  # ---- label history h0 = 2020-12-01 (plan_diagnosis.md Phase 2 fix 1: temporal training of the validation split)
+  - {name: goa_human_203, group: labels, kind: label, release: "203", release_date: "2020-12-01", approx_mb: 10,
+     filename: goa_human.gaf.203.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/HUMAN/goa_human.gaf.203.gz"}
+  - {name: goa_yeast_104, group: labels, kind: label, release: "104", release_date: "2020-12-01", approx_mb: 2,
+     filename: goa_yeast.gaf.104.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/YEAST/goa_yeast.gaf.104.gz"}
+  - {name: goa_arabidopsis_176, group: labels, kind: label, release: "176", release_date: "2020-12-01", approx_mb: 6,
+     filename: goa_arabidopsis.gaf.176.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/ARABIDOPSIS/goa_arabidopsis.gaf.176.gz"}
+  - {name: goa_mouse_189, group: labels, kind: label, release: "189", release_date: "2020-12-01", approx_mb: 8,
+     filename: goa_mouse.gaf.189.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/MOUSE/goa_mouse.gaf.189.gz"}
+  - {name: goa_rat_189, group: labels, kind: label, release: "189", release_date: "2020-12-01", approx_mb: 6,
+     filename: goa_rat.gaf.189.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/RAT/goa_rat.gaf.189.gz"}
+  - {name: goa_fly_104, group: labels, kind: label, release: "104", release_date: "2020-12-01", approx_mb: 3,
+     filename: goa_fly.gaf.104.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/FLY/goa_fly.gaf.104.gz"}
+  - {name: goa_worm_104, group: labels, kind: label, release: "104", release_date: "2020-12-01", approx_mb: 2,
+     filename: goa_worm.gaf.104.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/WORM/goa_worm.gaf.104.gz"}
+  - {name: goa_human_215, group: timeline, kind: label, release: "215", release_date: "2023-02-07", approx_mb: 11,
+     filename: goa_human.gaf.215.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/HUMAN/goa_human.gaf.215.gz"}
+  - {name: goa_yeast_116, group: timeline, kind: label, release: "116", release_date: "2023-02-07", approx_mb: 2,
+     filename: goa_yeast.gaf.116.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/YEAST/goa_yeast.gaf.116.gz"}
+  - {name: goa_arabidopsis_188, group: timeline, kind: label, release: "188", release_date: "2023-02-07", approx_mb: 6,
+     filename: goa_arabidopsis.gaf.188.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/ARABIDOPSIS/goa_arabidopsis.gaf.188.gz"}
+  - {name: goa_human_217, group: timeline, kind: label, release: "217", release_date: "2023-05-18", approx_mb: 11,
+     filename: goa_human.gaf.217.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/HUMAN/goa_human.gaf.217.gz"}
+  - {name: goa_yeast_118, group: timeline, kind: label, release: "118", release_date: "2023-05-18", approx_mb: 2,
+     filename: goa_yeast.gaf.118.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/YEAST/goa_yeast.gaf.118.gz"}
+  - {name: goa_arabidopsis_190, group: timeline, kind: label, release: "190", release_date: "2023-05-18", approx_mb: 6,
+     filename: goa_arabidopsis.gaf.190.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/ARABIDOPSIS/goa_arabidopsis.gaf.190.gz"}
+  - {name: goa_human_219, group: timeline, kind: label, release: "219", release_date: "2023-09-21", approx_mb: 11,
+     filename: goa_human.gaf.219.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/HUMAN/goa_human.gaf.219.gz"}
+  - {name: goa_yeast_120, group: timeline, kind: label, release: "120", release_date: "2023-09-21", approx_mb: 2,
+     filename: goa_yeast.gaf.120.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/YEAST/goa_yeast.gaf.120.gz"}
+  - {name: goa_arabidopsis_192, group: timeline, kind: label, release: "192", release_date: "2023-09-21", approx_mb: 6,
+     filename: goa_arabidopsis.gaf.192.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/ARABIDOPSIS/goa_arabidopsis.gaf.192.gz"}
+  - {name: goa_human_221, group: timeline, kind: label, release: "221", release_date: "2024-02-09", approx_mb: 11,
+     filename: goa_human.gaf.221.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/HUMAN/goa_human.gaf.221.gz"}
+  - {name: goa_yeast_122, group: timeline, kind: label, release: "122", release_date: "2024-02-09", approx_mb: 2,
+     filename: goa_yeast.gaf.122.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/YEAST/goa_yeast.gaf.122.gz"}
+  - {name: goa_arabidopsis_194, group: timeline, kind: label, release: "194", release_date: "2024-02-09", approx_mb: 6,
+     filename: goa_arabidopsis.gaf.194.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/ARABIDOPSIS/goa_arabidopsis.gaf.194.gz"}
+  - {name: proteome_9606, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000005640_9606.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000005640/UP000005640_9606.fasta.gz"}
+  - {name: proteome_559292, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 2,
+     filename: UP000002311_559292.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000002311/UP000002311_559292.fasta.gz"}
+  - {name: proteome_3702, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000006548_3702.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000006548/UP000006548_3702.fasta.gz"}
+  - {name: sec_ac, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 49,
+     filename: sec_ac.txt,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/docs/sec_ac.txt"}
+  - {name: prott5_9606, group: embeddings, kind: sequence, release: "current", release_date: "current", approx_mb: 356,
+     filename: per-protein_UP000005640_9606.h5,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/embeddings/UP000005640_9606/per-protein.h5"}
+  - {name: prott5_3702, group: embeddings, kind: sequence, release: "current", release_date: "current", approx_mb: 66,
+     filename: per-protein_UP000006548_3702.h5,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/embeddings/UP000006548_3702/per-protein.h5"}
+  - {name: prott5_sprot, group: embeddings, kind: sequence, release: "current", release_date: "current", approx_mb: 1390,
+     filename: per-protein_uniprot_sprot.h5,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/embeddings/uniprot_sprot/per-protein.h5"}
+  - {name: string_links_9606, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 140,
+     filename: 9606.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/9606.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_9606, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 20,
+     filename: 9606.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/9606.protein.aliases.v12.0.txt.gz"}
+  - {name: string_links_4932, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 27,
+     filename: 4932.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/4932.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_4932, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 2,
+     filename: 4932.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/4932.protein.aliases.v12.0.txt.gz"}
+  - {name: string_links_3702, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 107,
+     filename: 3702.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/3702.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_3702, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 3,
+     filename: 3702.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/3702.protein.aliases.v12.0.txt.gz"}
+  - {name: biogrid_234, group: networks, kind: interaction, release: "4.4.234", release_date: "2024-05-31", approx_mb: 170,
+     filename: BIOGRID-ALL-4.4.234.tab3.zip,
+     url: "https://downloads.thebiogrid.org/Download/BioGRID/Release-Archive/BIOGRID-4.4.234/BIOGRID-ALL-4.4.234.tab3.zip"}
+  - {name: string_links_9606_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 116,
+     filename: 9606.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/9606.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_9606_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 22,
+     filename: 9606.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/9606.protein.aliases.v11.5.txt.gz"}
+  - {name: string_links_4932_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 19,
+     filename: 4932.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/4932.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_4932_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 2,
+     filename: 4932.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/4932.protein.aliases.v11.5.txt.gz"}
+  - {name: string_links_3702_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 127,
+     filename: 3702.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/3702.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_3702_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 10,
+     filename: 3702.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/3702.protein.aliases.v11.5.txt.gz"}
+  # validation vintage (<= dev snapshot 2022-09-16); release_date = timestamp of the zip's data file (checked at build)
+  - {name: biogrid_212, group: networks, kind: interaction, release: "4.4.212", release_date: "2022-07-30", approx_mb: 160,
+     filename: BIOGRID-ALL-4.4.212.tab3.zip,
+     url: "https://downloads.thebiogrid.org/Download/BioGRID/Release-Archive/BIOGRID-4.4.212/BIOGRID-ALL-4.4.212.tab3.zip"}
+  - {name: string_seq_9606, group: fallback, kind: sequence, release: "v12.0", release_date: "2023-08-28", approx_mb: 7,
+     filename: 9606.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/9606.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_4932, group: fallback, kind: sequence, release: "v12.0", release_date: "2023-08-28", approx_mb: 2,
+     filename: 4932.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/4932.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_3702, group: fallback, kind: sequence, release: "v12.0", release_date: "2023-08-28", approx_mb: 7,
+     filename: 3702.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/3702.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_9606_v115, group: fallback, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 7,
+     filename: 9606.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/9606.protein.sequences.v11.5.fa.gz"}
+  - {name: string_seq_4932_v115, group: fallback, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 2,
+     filename: 4932.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/4932.protein.sequences.v11.5.fa.gz"}
+  - {name: string_seq_3702_v115, group: fallback, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 7,
+     filename: 3702.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/3702.protein.sequences.v11.5.fa.gz"}
+  # ---- core species added 2026-11-08 (mouse, rat, fly, worm; DECISIONS.md): labels, timeline, sequences, embeddings, networks, fallback
+  - {name: goa_mouse_209, group: labels, kind: label, release: "209", release_date: "2024-06-14", approx_mb: 8,
+     filename: goa_mouse.gaf.209.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/MOUSE/goa_mouse.gaf.209.gz"}
+  - {name: goa_mouse_223, group: labels, kind: label, release: "223", release_date: "2026-07-08", approx_mb: 8,
+     filename: goa_mouse.gaf.223.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/MOUSE/goa_mouse.gaf.223.gz"}
+  - {name: goa_mouse_201, group: timeline, kind: label, release: "201", release_date: "2023-02-07", approx_mb: 8,
+     filename: goa_mouse.gaf.201.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/MOUSE/goa_mouse.gaf.201.gz"}
+  - {name: goa_mouse_203, group: timeline, kind: label, release: "203", release_date: "2023-05-18", approx_mb: 8,
+     filename: goa_mouse.gaf.203.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/MOUSE/goa_mouse.gaf.203.gz"}
+  - {name: goa_mouse_205, group: timeline, kind: label, release: "205", release_date: "2023-09-21", approx_mb: 8,
+     filename: goa_mouse.gaf.205.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/MOUSE/goa_mouse.gaf.205.gz"}
+  - {name: goa_mouse_207, group: timeline, kind: label, release: "207", release_date: "2024-02-09", approx_mb: 8,
+     filename: goa_mouse.gaf.207.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/MOUSE/goa_mouse.gaf.207.gz"}
+  - {name: goa_rat_199, group: labels, kind: label, release: "199", release_date: "2022-09-16", approx_mb: 6,
+     filename: goa_rat.gaf.199.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/RAT/goa_rat.gaf.199.gz"}
+  - {name: goa_rat_209, group: labels, kind: label, release: "209", release_date: "2024-06-14", approx_mb: 6,
+     filename: goa_rat.gaf.209.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/RAT/goa_rat.gaf.209.gz"}
+  - {name: goa_rat_223, group: labels, kind: label, release: "223", release_date: "2026-07-08", approx_mb: 6,
+     filename: goa_rat.gaf.223.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/RAT/goa_rat.gaf.223.gz"}
+  - {name: goa_rat_201, group: timeline, kind: label, release: "201", release_date: "2023-02-07", approx_mb: 6,
+     filename: goa_rat.gaf.201.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/RAT/goa_rat.gaf.201.gz"}
+  - {name: goa_rat_203, group: timeline, kind: label, release: "203", release_date: "2023-05-18", approx_mb: 6,
+     filename: goa_rat.gaf.203.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/RAT/goa_rat.gaf.203.gz"}
+  - {name: goa_rat_205, group: timeline, kind: label, release: "205", release_date: "2023-09-21", approx_mb: 6,
+     filename: goa_rat.gaf.205.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/RAT/goa_rat.gaf.205.gz"}
+  - {name: goa_rat_207, group: timeline, kind: label, release: "207", release_date: "2024-02-09", approx_mb: 6,
+     filename: goa_rat.gaf.207.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/RAT/goa_rat.gaf.207.gz"}
+  - {name: goa_fly_114, group: labels, kind: label, release: "114", release_date: "2022-09-16", approx_mb: 3,
+     filename: goa_fly.gaf.114.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/FLY/goa_fly.gaf.114.gz"}
+  - {name: goa_fly_124, group: labels, kind: label, release: "124", release_date: "2024-06-14", approx_mb: 3,
+     filename: goa_fly.gaf.124.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/FLY/goa_fly.gaf.124.gz"}
+  - {name: goa_fly_138, group: labels, kind: label, release: "138", release_date: "2026-07-08", approx_mb: 3,
+     filename: goa_fly.gaf.138.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/FLY/goa_fly.gaf.138.gz"}
+  - {name: goa_fly_116, group: timeline, kind: label, release: "116", release_date: "2023-02-07", approx_mb: 3,
+     filename: goa_fly.gaf.116.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/FLY/goa_fly.gaf.116.gz"}
+  - {name: goa_fly_118, group: timeline, kind: label, release: "118", release_date: "2023-05-18", approx_mb: 3,
+     filename: goa_fly.gaf.118.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/FLY/goa_fly.gaf.118.gz"}
+  - {name: goa_fly_120, group: timeline, kind: label, release: "120", release_date: "2023-09-21", approx_mb: 3,
+     filename: goa_fly.gaf.120.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/FLY/goa_fly.gaf.120.gz"}
+  - {name: goa_fly_122, group: timeline, kind: label, release: "122", release_date: "2024-02-09", approx_mb: 3,
+     filename: goa_fly.gaf.122.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/FLY/goa_fly.gaf.122.gz"}
+  - {name: goa_worm_114, group: labels, kind: label, release: "114", release_date: "2022-09-16", approx_mb: 2,
+     filename: goa_worm.gaf.114.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/WORM/goa_worm.gaf.114.gz"}
+  - {name: goa_worm_124, group: labels, kind: label, release: "124", release_date: "2024-06-14", approx_mb: 2,
+     filename: goa_worm.gaf.124.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/WORM/goa_worm.gaf.124.gz"}
+  - {name: goa_worm_138, group: labels, kind: label, release: "138", release_date: "2026-07-08", approx_mb: 2,
+     filename: goa_worm.gaf.138.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/WORM/goa_worm.gaf.138.gz"}
+  - {name: goa_worm_116, group: timeline, kind: label, release: "116", release_date: "2023-02-07", approx_mb: 2,
+     filename: goa_worm.gaf.116.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/WORM/goa_worm.gaf.116.gz"}
+  - {name: goa_worm_118, group: timeline, kind: label, release: "118", release_date: "2023-05-18", approx_mb: 2,
+     filename: goa_worm.gaf.118.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/WORM/goa_worm.gaf.118.gz"}
+  - {name: goa_worm_120, group: timeline, kind: label, release: "120", release_date: "2023-09-21", approx_mb: 2,
+     filename: goa_worm.gaf.120.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/WORM/goa_worm.gaf.120.gz"}
+  - {name: goa_worm_122, group: timeline, kind: label, release: "122", release_date: "2024-02-09", approx_mb: 2,
+     filename: goa_worm.gaf.122.gz,
+     url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/WORM/goa_worm.gaf.122.gz"}
+  - {name: proteome_10090, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000000589_10090.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000000589/UP000000589_10090.fasta.gz"}
+  - {name: proteome_10090_idmap, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000000589_10090.idmapping.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000000589/UP000000589_10090.idmapping.gz"}
+  - {name: prott5_10090, group: embeddings, kind: sequence, release: "current", release_date: "current", approx_mb: 52,
+     filename: per-protein_UP000000589_10090.h5,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/embeddings/UP000000589_10090/per-protein.h5"}
+  - {name: proteome_10116, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000002494_10116.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000002494/UP000002494_10116.fasta.gz"}
+  - {name: proteome_10116_idmap, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000002494_10116.idmapping.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000002494/UP000002494_10116.idmapping.gz"}
+  - {name: prott5_10116, group: embeddings, kind: sequence, release: "current", release_date: "current", approx_mb: 51,
+     filename: per-protein_UP000002494_10116.h5,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/embeddings/UP000002494_10116/per-protein.h5"}
+  - {name: proteome_7227, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000000803_7227.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000000803/UP000000803_7227.fasta.gz"}
+  - {name: proteome_7227_idmap, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000000803_7227.idmapping.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000000803/UP000000803_7227.idmapping.gz"}
+  - {name: proteome_6239, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000001940_6239.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000001940/UP000001940_6239.fasta.gz"}
+  - {name: proteome_6239_idmap, group: sequences, kind: sequence, release: "current", release_date: "current", approx_mb: 8,
+     filename: UP000001940_6239.idmapping.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000001940/UP000001940_6239.idmapping.gz"}
+  - {name: prott5_6239, group: embeddings, kind: sequence, release: "current", release_date: "current", approx_mb: 40,
+     filename: per-protein_UP000001940_6239.h5,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/embeddings/UP000001940_6239/per-protein.h5"}
+  - {name: string_links_10090, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 126,
+     filename: 10090.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/10090.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_10090, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 11,
+     filename: 10090.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/10090.protein.aliases.v12.0.txt.gz"}
+  - {name: string_links_10090_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 135,
+     filename: 10090.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/10090.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_10090_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 13,
+     filename: 10090.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/10090.protein.aliases.v11.5.txt.gz"}
+  - {name: string_seq_10090, group: fallback, kind: sequence, release: "v12.0", release_date: "2023-05-30", approx_mb: 6,
+     filename: 10090.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/10090.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_10090_v115, group: fallback, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 6,
+     filename: 10090.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/10090.protein.sequences.v11.5.fa.gz"}
+  - {name: string_links_10116, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 129,
+     filename: 10116.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/10116.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_10116, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 7,
+     filename: 10116.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/10116.protein.aliases.v12.0.txt.gz"}
+  - {name: string_links_10116_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 148,
+     filename: 10116.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/10116.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_10116_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 7,
+     filename: 10116.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/10116.protein.aliases.v11.5.txt.gz"}
+  - {name: string_seq_10116, group: fallback, kind: sequence, release: "v12.0", release_date: "2023-05-30", approx_mb: 6,
+     filename: 10116.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/10116.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_10116_v115, group: fallback, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 6,
+     filename: 10116.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/10116.protein.sequences.v11.5.fa.gz"}
+  - {name: string_links_7227, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 44,
+     filename: 7227.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/7227.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_7227, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 4,
+     filename: 7227.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/7227.protein.aliases.v12.0.txt.gz"}
+  - {name: string_links_7227_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 38,
+     filename: 7227.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/7227.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_7227_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 6,
+     filename: 7227.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/7227.protein.aliases.v11.5.txt.gz"}
+  - {name: string_seq_7227, group: fallback, kind: sequence, release: "v12.0", release_date: "2023-05-30", approx_mb: 6,
+     filename: 7227.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/7227.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_7227_v115, group: fallback, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 6,
+     filename: 7227.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/7227.protein.sequences.v11.5.fa.gz"}
+  - {name: string_links_6239, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 60,
+     filename: 6239.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/6239.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_6239, group: networks, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 4,
+     filename: 6239.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/6239.protein.aliases.v12.0.txt.gz"}
+  - {name: string_links_6239_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 60,
+     filename: 6239.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/6239.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_6239_v115, group: networks, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 4,
+     filename: 6239.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/6239.protein.aliases.v11.5.txt.gz"}
+  - {name: string_seq_6239, group: fallback, kind: sequence, release: "v12.0", release_date: "2023-05-30", approx_mb: 6,
+     filename: 6239.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/6239.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_6239_v115, group: fallback, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 6,
+     filename: 6239.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/6239.protein.sequences.v11.5.fa.gz"}
+  # ---- group aux (CAFA-lessons plan WP6): training-only organisms; fetched with `python -m gobp.download --only aux` (WITH_AUX=1)
+  - {name: goarc_pombe_dev, group: aux, kind: label, release: "2022-09-19", release_date: "2022-09-19", approx_mb: 1,
+     filename: pombase.gaf.gz,
+     url: "https://release.geneontology.org/2022-09-19/annotations/pombase.gaf.gz"}
+  - {name: goarc_pombe_t0, group: aux, kind: label, release: "2024-06-17", release_date: "2024-06-17", approx_mb: 1,
+     filename: pombase.gaf.gz,
+     url: "https://release.geneontology.org/2024-06-17/annotations/pombase.gaf.gz"}
+  - {name: goarc_ecoli_dev, group: aux, kind: label, release: "2022-09-19", release_date: "2022-09-19", approx_mb: 1,
+     filename: ecocyc.gaf.gz,
+     url: "https://release.geneontology.org/2022-09-19/annotations/ecocyc.gaf.gz"}
+  - {name: goarc_ecoli_t0, group: aux, kind: label, release: "2024-06-17", release_date: "2024-06-17", approx_mb: 1,
+     filename: ecocyc.gaf.gz,
+     url: "https://release.geneontology.org/2024-06-17/annotations/ecocyc.gaf.gz"}
+  - {name: proteome_284812, group: aux, kind: sequence, release: "current", release_date: "current", approx_mb: 2,
+     filename: UP000002485_284812.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000002485/UP000002485_284812.fasta.gz"}
+  - {name: proteome_284812_idmap, group: aux, kind: sequence, release: "current", release_date: "current", approx_mb: 1,
+     filename: UP000002485_284812.idmapping.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Eukaryota/UP000002485/UP000002485_284812.idmapping.gz"}
+  - {name: proteome_83333, group: aux, kind: sequence, release: "current", release_date: "current", approx_mb: 2,
+     filename: UP000000625_83333.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Bacteria/UP000000625/UP000000625_83333.fasta.gz"}
+  - {name: proteome_83333_idmap, group: aux, kind: sequence, release: "current", release_date: "current", approx_mb: 1,
+     filename: UP000000625_83333.idmapping.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/reference_proteomes/Bacteria/UP000000625/UP000000625_83333.idmapping.gz"}
+  - {name: prott5_83333, group: aux, kind: sequence, release: "current", release_date: "current", approx_mb: 10,
+     filename: per-protein_UP000000625_83333.h5,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/embeddings/UP000000625_83333/per-protein.h5"}
+  - {name: string_links_284812, group: aux, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 15,
+     filename: 284812.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/284812.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_284812, group: aux, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 1,
+     filename: 284812.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/284812.protein.aliases.v12.0.txt.gz"}
+  - {name: string_links_511145, group: aux, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 8,
+     filename: 511145.protein.links.detailed.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v12.0/511145.protein.links.detailed.v12.0.txt.gz"}
+  - {name: string_aliases_511145, group: aux, kind: interaction, release: "v12.0", release_date: "2023-08-28", approx_mb: 1,
+     filename: 511145.protein.aliases.v12.0.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v12.0/511145.protein.aliases.v12.0.txt.gz"}
+  - {name: string_links_284812_v115, group: aux, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 15,
+     filename: 284812.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/284812.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_284812_v115, group: aux, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 1,
+     filename: 284812.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/284812.protein.aliases.v11.5.txt.gz"}
+  - {name: string_links_511145_v115, group: aux, kind: interaction, release: "v11.5", release_date: "2021-10-30", approx_mb: 9,
+     filename: 511145.protein.links.detailed.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.links.detailed.v11.5/511145.protein.links.detailed.v11.5.txt.gz"}
+  - {name: string_aliases_511145_v115, group: aux, kind: interaction, release: "v11.5", release_date: "2021-06-22", approx_mb: 1,
+     filename: 511145.protein.aliases.v11.5.txt.gz,
+     url: "https://stringdb-downloads.org/download/protein.aliases.v11.5/511145.protein.aliases.v11.5.txt.gz"}
+  - {name: string_seq_284812, group: aux, kind: sequence, release: "v12.0", release_date: "2023-05-30", approx_mb: 1,
+     filename: 284812.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/284812.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_511145, group: aux, kind: sequence, release: "v12.0", release_date: "2023-05-30", approx_mb: 1,
+     filename: 511145.protein.sequences.v12.0.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v12.0/511145.protein.sequences.v12.0.fa.gz"}
+  - {name: string_seq_284812_v115, group: aux, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 1,
+     filename: 284812.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/284812.protein.sequences.v11.5.fa.gz"}
+  - {name: string_seq_511145_v115, group: aux, kind: sequence, release: "v11.5", release_date: "2021-06-22", approx_mb: 1,
+     filename: 511145.protein.sequences.v11.5.fa.gz,
+     url: "https://stringdb-downloads.org/download/protein.sequences.v11.5/511145.protein.sequences.v11.5.fa.gz"}
+  # plan_next part B: all-species GOA at the two split starts (streamed, never unpacked) and the Swiss-Prot sequences
+  - {name: goa_uniprot_all_211, group: merged, kind: label, release: "211", release_date: "2022-09-16", approx_mb: 15000,
+     filename: goa_uniprot_all.gaf.211.gz, url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/UNIPROT/goa_uniprot_all.gaf.211.gz"}
+  - {name: goa_uniprot_all_221, group: merged, kind: label, release: "221", release_date: "2024-06-14", approx_mb: 17000,
+     filename: goa_uniprot_all.gaf.221.gz, url: "https://ftp.ebi.ac.uk/pub/databases/GO/goa/old/UNIPROT/goa_uniprot_all.gaf.221.gz"}
+  - {name: sprot_fasta, group: merged, kind: sequence, release: "current", release_date: "current", approx_mb: 90,
+     filename: uniprot_sprot.fasta.gz,
+     url: "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz"}
+  # WP8 (E33): Pfam HMMs, clans and Pfam-to-GO mappings (group domains; fetched by the `domains` stage)
+  - {name: pfam_hmm_35, group: domains, kind: domain, release: "35.0", release_date: "2021-11-15", approx_mb: 293,
+     filename: Pfam-A.hmm.gz, url: "https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam35.0/Pfam-A.hmm.gz"}
+  - {name: pfam_clans_35, group: domains, kind: domain, release: "35.0", release_date: "2021-11-15", approx_mb: 1,
+     filename: Pfam-A.clans.tsv.gz, url: "https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam35.0/Pfam-A.clans.tsv.gz"}
+  - {name: pfam_hmm_37, group: domains, kind: domain, release: "37.0", release_date: "2024-05-28", approx_mb: 311,
+     filename: Pfam-A.hmm.gz, url: "https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam37.0/Pfam-A.hmm.gz"}
+  - {name: pfam_clans_37, group: domains, kind: domain, release: "37.0", release_date: "2024-05-28", approx_mb: 1,
+     filename: Pfam-A.clans.tsv.gz, url: "https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam37.0/Pfam-A.clans.tsv.gz"}
+  - {name: pfam2go_20220919, group: domains, kind: domain, release: "2022-09-19", release_date: "2022-03-16", approx_mb: 1,
+     filename: pfam2go, url: "https://release.geneontology.org/2022-09-19/ontology/external2go/pfam2go"}
+  - {name: pfam2go_20240617, group: domains, kind: domain, release: "2024-06-17", release_date: "2024-06-17", approx_mb: 1,
+     filename: pfam2go, url: "https://release.geneontology.org/2024-06-17/ontology/external2go/pfam2go"}

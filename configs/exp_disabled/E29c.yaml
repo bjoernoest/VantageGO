@@ -1,0 +1,4 @@
+exp_id: E29c
+description: E29 with the microbes only (S. pombe, E. coli) (WP6; needs `python -m gobp.aux_species` + `gobp.graph.aux_graph`; WITH_AUX=1)
+model: {prototype: true, label_input: true}
+data: {aux_species: [pombe, ecoli]}

@@ -1,0 +1,4 @@
+exp_id: E46
+description: E31 + context_string - STRING genomic context (gene neighbourhood, fusion, phylogenetic co-occurrence), computed from genomes, not GO-derived (L1); needs a graph built after 2026-11-15
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {relations: [ppi_string_exp, coexp_string, context_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn]}

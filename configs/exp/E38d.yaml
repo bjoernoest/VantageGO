@@ -1,0 +1,4 @@
+exp_id: E38d
+description: E31 + positive-unlabelled loss - absent terms weighted 0.2 in the BCE, plus a sampled pairwise ranking term (weight 0.5, 32 pairs per seed) (plan_diagnosis.md Phase 2)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+train: {loss: pu, neg_weight: 0.2, rank_weight: 0.5, rank_samples: 32}

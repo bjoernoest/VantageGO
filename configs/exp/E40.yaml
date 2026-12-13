@@ -1,0 +1,4 @@
+exp_id: E40
+description: E31 + the merged pool's proteins as nodes of the homogeneous graph, linked by close homology (identity >= 0.5, both coverages >= 0.8, top 5) and ProtT5 kNN (top 5, at least as close as the median core plm_knn edge), at most 30 core neighbours per pool protein; training seeds, never targets (plan_diagnosis.md Phase 3.2; needs gobp.graph.pool_edges, WITH_POOL=1; bar B4m)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {pool: true, pool_nodes: true, relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, homology_pool, plm_knn_pool]}

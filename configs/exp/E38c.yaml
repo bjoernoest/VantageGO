@@ -1,0 +1,3 @@
+exp_id: E38c
+description: E31 + every non-seed training protein's labels visible in training (label_keep 1), as at inference (plan_diagnosis.md Phase 2 fix 3)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, label_keep: 1.0}

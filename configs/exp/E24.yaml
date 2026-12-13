@@ -1,0 +1,4 @@
+exp_id: E24
+description: E11 with species-specific relation types instead of shared ones
+model: {prototype: true, label_input: true}
+data: {species_specific_relations: true}

@@ -1,0 +1,27 @@
+# Graph construction (plan Section 7 / M4). `enabled: false` relations are built but excluded from graph.pt.
+degree_cap: 30          # top-k edges per node per relation, by weight
+degree_cap_mode: union  # union: keep an edge if either endpoint ranks it top-k; strict: every node degree <= cap
+string_threshold: 150   # STRING channel score >= threshold
+plm_knn_k: 10
+fallback_unmapped_share: 0.05   # STRING ids unmapped above this share -> MMseqs2 sequence mapping
+# gi_profile / ppi_profile (E47, graph/profile.py): idf-weighted cosine of two proteins' interaction partners
+profile: {min_shared: 2, min_sim: 0.1, top_k: 30, string_min: 400}   # string_min: STRING score cutoff of the partners
+relations:
+  ppi_string_exp:   {scope: within, enabled: true}
+  coexp_string:     {scope: within, enabled: true}
+  ppi_biogrid:      {scope: within, enabled: true}
+  gi_biogrid:       {scope: within, enabled: true}
+  homology:         {scope: within, enabled: true}
+  ortholog:         {scope: cross, enabled: true}
+  homology_x:       {scope: cross, enabled: true}
+  plm_knn:          {scope: both, enabled: true}
+  # E46: STRING genomic context (gene neighbourhood, fusion, phylogenetic co-occurrence, combined); computed from
+  # genomes, not GO-derived (L1). Built for both vintages, off by default: a run opts in through data.relations
+  context_string:   {scope: within, enabled: false}
+  # E47: shared-partner similarity of the genetic / physical interaction partners, from the raw interaction tables
+  # of the same vintage (no new source); off by default, a run opts in through data.relations
+  gi_profile:       {scope: within, enabled: false}
+  ppi_profile:      {scope: within, enabled: false}
+  # leakage experiment E13 only (rule L1): GO-derived STRING channels
+  string_database:  {scope: within, enabled: false}
+  string_textmining: {scope: within, enabled: false}

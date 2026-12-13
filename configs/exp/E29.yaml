@@ -1,0 +1,4 @@
+exp_id: E29
+description: E11 + the training-only organisms (S. pombe, E. coli; mouse, rat and fly are core species since 2026-11-08); labels and graph nodes only, never targets (WP6; needs `python -m gobp.aux_species` + `gobp.graph.aux_graph`; WITH_AUX=1)
+model: {prototype: true, label_input: true}
+data: {aux_species: [pombe, ecoli]}

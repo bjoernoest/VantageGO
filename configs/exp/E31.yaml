@@ -1,0 +1,3 @@
+exp_id: E31
+description: E11 + relation dropout - a random 25% of the nodes lose all interaction relations in every training step, so homology and PLM neighbours must carry the prediction (WP7)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}

@@ -1,0 +1,4 @@
+exp_id: E38a
+description: E31 + sequence residual - logit = out-of-fold B4m logit + res_gate * graph head, res_gate starts at 0 (plan_diagnosis.md Phase 2 fix 2; needs `python -m gobp.models.oof`, WITH_POOL=1; bar B4m)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, seq_residual: true}
+data: {pool: true}

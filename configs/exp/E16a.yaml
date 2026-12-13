@@ -1,0 +1,4 @@
+exp_id: E16a
+description: E11 with asymmetric loss
+model: {prototype: true, label_input: true}
+train: {loss: asl}

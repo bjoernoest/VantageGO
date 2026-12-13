@@ -1,0 +1,4 @@
+exp_id: E43
+description: E31 with node2vec embeddings of the split's interaction network next to ProtT5 as node features (plan_diagnosis.md Phase 3.4; needs the node2vec stage; the baselines B8 / B8s are its MLP counterparts)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {features: prott5+node2vec}

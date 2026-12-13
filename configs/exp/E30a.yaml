@@ -1,0 +1,5 @@
+exp_id: E30a
+description: E30 with net_transfer_x only (WP7)
+model: {prototype: true, label_input: true}
+data:
+  relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, net_transfer_x]

@@ -1,0 +1,4 @@
+exp_id: E18
+description: E11 with ESM-2 650M embeddings instead of ProtT5 (HPC; run gobp.features.esm_hpc first)
+model: {prototype: true, label_input: true}
+data: {features: esm2}

@@ -1,0 +1,4 @@
+exp_id: E23
+description: E11 with species-balanced seed sampling
+model: {prototype: true, label_input: true}
+train: {sampling: species_balanced}

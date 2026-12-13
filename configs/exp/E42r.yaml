@@ -1,0 +1,4 @@
+exp_id: E42r
+description: E31 + remote structural edges only - Foldseek hits with sequence identity < 0.3, i.e. what structure adds beyond close homology (plan_diagnosis.md Phase 3.3; needs the structure stage, WITH_STRUCTURE=1)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, structure_remote]}

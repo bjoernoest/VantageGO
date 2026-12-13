@@ -1,0 +1,3 @@
+exp_id: E34b
+description: E34 + relation dropout 0.25 (E31 was the most robust NK+LK model) (WP9)
+model: {hetero: true, hetero_parts: [bp], prototype: false, label_input: false, aggr: attn, combine: concat, gate: true, rel_dropout: 0.25}

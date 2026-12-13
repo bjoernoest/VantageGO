@@ -1,0 +1,4 @@
+exp_id: E37
+description: guilt-by-association stacker - per term-frequency bucket, logistic weights on the out-of-fold B4m logit, the one-hop label shares of E35's relations and a has-neighbour flag per relation; trained on the training proteins, fixed epochs, nothing fitted on validation (plan_next.md part B; needs gobp.models.oof, WITH_POOL=1)
+model: {stacker: true, stacker_buckets: 5, stacker_epochs: 5, stacker_lr: 0.05, gba_relations: [coexp_string, ppi_string_exp, ppi_biogrid, homology, plm_knn]}
+data: {features: b4m_oof, pool: true}

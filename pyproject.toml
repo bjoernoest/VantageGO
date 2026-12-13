@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gobp"
+version = "0.1.0"
+description = "GO BP prediction with a GNN over multi-species biological networks"
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+prott5 = ["transformers", "sentencepiece", "protobuf"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/gobp/analysis/*.py" = ["E501"]
+"src/gobp/final.py" = ["E501"]  # report / plotting scripts: long table and caption lines are fine
+"src/cafa5ext/*.py" = ["E501"]  # docstrings that cite the published methods
+"src/cafa6ext/*.py" = ["E501"]
+"src/cafa5/string_species.py" = ["E501"]
+"tests/test_string_species.py" = ["E501"]
+"src/cafa5stack/*.py" = ["E501"]
+"tests/test_cafa5stack.py" = ["E501"]
+"paper_cafa5/make_thesis_tables.py" = ["E501"]
+"paper_cafa5/make_paper.py" = ["E501"]  # figure and table generator: long LaTeX lines
+"paper_cafa5/paper_vocab.py" = ["E501"]
+"tests/test_paper_vocab.py" = ["E501"]
+"tests/test_retrieval.py" = ["E501"]
+"tests/test_explain.py" = ["E501"]
+"src/cafa5ctrl/*.py" = ["E501"]  # module docstrings carry the variant and contrast tables
+"tests/test_cafa5ctrl_neighbours.py" = ["E501"]
+"src/cafa5stack/extensions/retrieval.py" = ["E501"]
+"src/cafa5stack/extensions/cross_aspect.py" = ["E501"]
+"tests/test_cross_aspect.py" = ["E501"]

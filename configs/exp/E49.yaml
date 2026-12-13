@@ -1,0 +1,4 @@
+exp_id: E49
+description: E48 + the targets' own labels hidden at inference (E38b) - E48 for NK / LK, with PK back at the sequence-only level (E38b: PK 0.19 vs 0.14-0.17 without it, NK+LK unchanged)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, agg_shrink: 1.0, hide_self_at_inference: true}
+data: {relations: [ppi_string_exp, coexp_string, gi_profile, ppi_profile, homology, ortholog, homology_x, plm_knn]}

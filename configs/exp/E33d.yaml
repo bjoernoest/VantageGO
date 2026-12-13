@@ -1,0 +1,3 @@
+exp_id: E33d
+description: E33 + partial-knowledge training - half of the seeds show half of their BP terms as edges, scored on the rest (WP8; needs the domains stage)
+model: {hetero: true, hetero_parts: [bp, domains, mfcc], prototype: false, label_input: false, mfcc_dropout: 0.3, pk_train: 0.5}

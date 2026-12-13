@@ -1,0 +1,4 @@
+exp_id: E44b
+description: E44 control - candidate-blind attention, the query is the protein only (protein-specific neighbour weighting, V2.5) (plan_diagnosis.md Phase 3.5)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, seq_residual: true, rerank: {R: 200, M: 30, blind: true}}
+data: {pool: true}

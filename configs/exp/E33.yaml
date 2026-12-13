@@ -1,0 +1,3 @@
+exp_id: E33
+description: full heterogeneous graph - genes, BP terms, Pfam domains, MF / CC terms (pfam2go MF/CC mappings, no BP mappings) (WP8; needs the domains stage)
+model: {hetero: true, hetero_parts: [bp, domains, mfcc], prototype: false, label_input: false, mfcc_dropout: 0.3}

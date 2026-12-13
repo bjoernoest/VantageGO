@@ -1,0 +1,4 @@
+exp_id: E17
+description: E11 with MCM applied during training
+model: {prototype: true, label_input: true}
+train: {mcm: true}

@@ -1,0 +1,4 @@
+exp_id: E45b
+description: E31 with the STRING relations cut at high confidence (score >= 700)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {min_edge_weight: {ppi_string_exp: 0.7, coexp_string: 0.7}}

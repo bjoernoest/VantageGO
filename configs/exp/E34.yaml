@@ -1,0 +1,3 @@
+exp_id: E34
+description: HinSAGE-style aggregation on the E33a graph - learned attention over the individual neighbours of each relation, own and neighbour embeddings concatenated (W [h || m]), a learned gate on the neighbour update; own BP labels hidden (WP9)
+model: {hetero: true, hetero_parts: [bp], prototype: false, label_input: false, aggr: attn, combine: concat, gate: true}

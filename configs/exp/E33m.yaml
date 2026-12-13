@@ -1,0 +1,4 @@
+exp_id: E33m
+description: E33a + the merged pool's proteins as gene nodes (no gene-gene edges; linked only through their BP labels, hidden as seeds) - BP terms aggregate ~4x more annotated proteins and the pool proteins are training seeds (plan_next.md part B; WITH_POOL=1)
+model: {hetero: true, hetero_parts: [bp], prototype: false, label_input: false}
+data: {pool: true, pool_nodes: true}

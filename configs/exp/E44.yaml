@@ -1,0 +1,4 @@
+exp_id: E44
+description: E38a (sequence residual) + learned candidate-conditioned neighbour attention reranking the top 200 terms over the 30 strongest neighbours (all relations, relation bias), gate starting at 0 (plan_diagnosis.md Phase 3.5, V3; needs the oof stage, WITH_POOL=1; bar B4m)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, seq_residual: true, rerank: {R: 200, M: 30}}
+data: {pool: true}

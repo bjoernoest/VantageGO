@@ -1,0 +1,4 @@
+exp_id: E36b
+description: E34b (own BP terms hidden, no PK collapse) + out-of-fold B4m scores as node features; compared with the pool bar (plan_next.md part B; WITH_POOL=1)
+model: {hetero: true, hetero_parts: [bp], prototype: false, label_input: false, aggr: attn, combine: concat, gate: true, rel_dropout: 0.25}
+data: {features: prott5+b4m_oof, pool: true}

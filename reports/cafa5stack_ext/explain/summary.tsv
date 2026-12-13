@@ -1,0 +1,63 @@
+model	metric	group	value	lo	hi	n
+gnn	mean logit part: base	all	-3.3183609138002206			8973
+gnn	mean logit part: sequence	all	2.6543347102887895			8973
+gnn	mean logit part: network_mp	all	0.2346125124563119			8973
+gnn	mean logit part: network_label	all	0.6081685152436728			8973
+gnn	mean logit part: network	all	0.8427810276999846			8973
+gnn	share of cases where the network raises the logit	all	0.7562688064192578			8973
+gnn	mean |network| / (|sequence| + |network|)	all	0.3091720636931847			8973
+gnn	mean network part	BPO	1.0079302166250221			1000
+gnn	mean network part	CCO	0.9993136563986024			999
+gnn	mean network part	MFO	0.5186627968582944			992
+gnn	median neighbours for 50% of the network contribution (n50)	degree Q1	7.0			748
+gnn	median share of the top neighbour	degree Q1	0.11088285900583422			748
+gnn	mean network part	degree Q1	0.521010816909054			748
+gnn	median neighbours for 50% of the network contribution (n50)	degree Q2	13.0			748
+gnn	median share of the top neighbour	degree Q2	0.06534681284713346			748
+gnn	mean network part	degree Q2	0.6695948087007683			748
+gnn	median neighbours for 50% of the network contribution (n50)	degree Q3	20.333333333333332			747
+gnn	median share of the top neighbour	degree Q3	0.05186709698649866			747
+gnn	mean network part	degree Q3	0.9279088236901465			747
+gnn	median neighbours for 50% of the network contribution (n50)	degree Q4	33.333333333333336			748
+gnn	median share of the top neighbour	degree Q4	0.03909596292437337			748
+gnn	mean network part	degree Q4	1.2527234687138604			748
+gnn	deletion: mean logit drop, top-3 minus random-3 neighbours	all	0.2454794273987788	0.2290495309744173	0.262299656614948	2991
+gnn	deletion: mean logit drop, top-3 neighbours	all	0.2630810306443345			2991
+gnn	deletion: mean logit drop, random-3 neighbours	all	0.01760160324555573			2991
+gnn	check: max |score from the ego graph - full-graph score|	all	1.8539637474113131e-06			8973
+gnn	check: median |integrated-gradients completeness error| (logit)	all	0.0068911149010091			8973
+gnn	check: max |integrated-gradients completeness error| (logit)	all	0.1306592658111185			8973
+gnn	check: max |label split - stored neighbour shares|	all	5.832407623529434e-07			8973
+gnn	median seed agreement of neighbour contributions (Spearman)	all	0.7205878618357805			2991
+gnn	share of the positive network contribution	textmining	0.3674398627776009			8973
+gnn	share of the positive network contribution	shared partners	0.3135072231602576			8973
+gnn	share of the positive network contribution	database	0.1546422794257274			8973
+gnn	share of the positive network contribution	experimental	0.09593059391493634			8973
+gnn	share of the positive network contribution	coexpression	0.05766391454791187			8973
+gnn	share of the positive network contribution	cooccurence	0.005347250483700666			8973
+gnn	share of the positive network contribution	neighborhood	0.004782751480803136			8973
+gnn	share of the positive network contribution	fusion	0.0006861242090621498			8973
+gnn	retrained vs frozen predictions: pairs	case proteins	225361.0			225361
+gnn	retrained vs frozen predictions: pearson	case proteins	0.9806007097604867			225361
+gnn	retrained vs frozen predictions: mean_abs_diff	case proteins	0.01615559682250023			225361
+net	mean number of neighbours carrying the term	all	32.78066666666667			3000
+net	median share of the top carrying neighbour	all	0.1249146916850297			2793
+stacker	share of cases where removing this component lowers the score most	gnn	0.39566666666666667			3000
+stacker	share of cases where removing this component lowers the score most	net	0.23766666666666666			3000
+stacker	share of cases where removing this component lowers the score most	blast	0.20066666666666666			3000
+stacker	share of cases where removing this component lowers the score most	knn	0.12966666666666668			3000
+stacker	share of cases where removing this component lowers the score most	mlp	0.036333333333333336			3000
+stacker	mean score drop without the component	mlp	0.04591557020078004			3000
+stacker	mean score drop without the component	knn	0.05636976351625729			3000
+stacker	mean score drop without the component	blast	0.10469735461114354			3000
+stacker	mean score drop without the component	net	0.1472044734726193			3000
+stacker	mean score drop without the component	gnn	0.21009654551338766			3000
+stacker	mean log-odds part (TreeSHAP)	mlp	0.11102356269074845			2000
+stacker	mean log-odds part (TreeSHAP)	knn	0.013905508950169973			2000
+stacker	mean log-odds part (TreeSHAP)	blast	0.26564876941726223			2000
+stacker	mean log-odds part (TreeSHAP)	net	0.8987687865521938			2000
+stacker	mean log-odds part (TreeSHAP)	gnn	1.1461474936709501			2000
+stacker	mean log-odds part (TreeSHAP)	agreement	3.2770879694712463			2000
+stacker	mean log-odds part (TreeSHAP)	protein	-0.04043267096786259			2000
+stacker	mean log-odds part (TreeSHAP)	term	0.0964768456049239			2000
+stacker	check: agreement with stack_all/predictions.tsv	all	1.0			3000

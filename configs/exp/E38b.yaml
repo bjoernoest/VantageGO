@@ -1,0 +1,3 @@
+exp_id: E38b
+description: E31 + the targets' own labels hidden at inference, as for seeds in training (plan_diagnosis.md Phase 2 fix 3; E33a / E33c do this and keep PK at the B4 level, E33d shows them and loses 0.05)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, hide_self_at_inference: true}

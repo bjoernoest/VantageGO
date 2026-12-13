@@ -1,0 +1,4 @@
+exp_id: E45a
+description: E31 with the STRING relations cut at medium confidence (score >= 400 instead of 150) - do the weak edges drown the signal?
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {min_edge_weight: {ppi_string_exp: 0.4, coexp_string: 0.4}}

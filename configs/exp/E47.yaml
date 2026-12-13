@@ -1,0 +1,4 @@
+exp_id: E47
+description: E31 + gi_profile + ppi_profile - proteins linked by shared genetic / physical interaction partners (idf-weighted cosine of the partner sets), next to the raw interaction edges; needs a graph built after 2026-11-15
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, gi_profile, ppi_profile]}

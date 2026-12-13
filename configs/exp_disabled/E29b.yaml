@@ -1,0 +1,4 @@
+exp_id: E29b
+description: E29 with the mammals and fly (mouse, rat, fly) (WP6; needs `python -m gobp.aux_species` + `gobp.graph.aux_graph`; WITH_AUX=1)
+model: {prototype: true, label_input: true}
+data: {aux_species: [mouse, rat, fly]}

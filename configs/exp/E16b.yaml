@@ -1,0 +1,4 @@
+exp_id: E16b
+description: E11 with IA-weighted BCE
+model: {prototype: true, label_input: true}
+train: {loss: iaw}

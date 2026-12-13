@@ -1,0 +1,3 @@
+exp_id: E33a
+description: heterogeneous graph, genes + BP terms only (gene-gene, gene-BP edges with the seeds' edges removed, BP DAG); replaces label-as-input and prototypes (WP8)
+model: {hetero: true, hetero_parts: [bp], prototype: false, label_input: false}

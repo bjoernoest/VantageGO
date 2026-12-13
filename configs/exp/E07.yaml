@@ -1,0 +1,3 @@
+exp_id: E07
+description: GNN + linear head (no term encoder)
+model: {term_encoder: false}

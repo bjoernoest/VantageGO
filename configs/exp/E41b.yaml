@@ -1,0 +1,4 @@
+exp_id: E41b
+description: E41a with pruning instead of reweighting - every protein keeps its 10 most relevant interaction neighbours per relation (plan_diagnosis.md Phase 3.1; needs the oof stage, WITH_POOL=1; bar B4m)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, seq_residual: true, neighbour_select: {relations: interaction, k: 50, mode: prune, m: 10}}
+data: {pool: true}

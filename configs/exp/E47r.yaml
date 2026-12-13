@@ -1,0 +1,4 @@
+exp_id: E47r
+description: E47 with the profile relations in place of the raw BioGRID edges (ppi_biogrid, gi_biogrid removed) - is shared-partner similarity a better use of the same data than the edges themselves?
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {relations: [ppi_string_exp, coexp_string, gi_profile, ppi_profile, homology, ortholog, homology_x, plm_knn]}

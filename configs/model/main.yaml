@@ -1,0 +1,45 @@
+# Defaults for the main GNN (plan Section 7 / M6). Experiment files in configs/exp/ override single keys.
+exp_id: main
+description: ""
+split: val
+seed: 0
+data:
+  features: prott5               # prott5 (default) | esm2 (E18; needs features/esm_hpc.py output)
+  hide_labels: []                # E26: species whose training labels are hidden (nodes and targets kept)
+  holdout_terms: 0               # E19: number of BP terms with all training labels removed (zero-shot)
+  holdout_seed: 0
+  species_specific_relations: false   # E24: one parameter set per (within-species relation, species)
+  variant: null                  # E20 / E25: split variant (see `variants` in data.yaml), e.g. exp_strict
+  species: null                  # null = all three species; e.g. [yeast] for development runs
+  aux_species: []                # WP6: training-only organisms (pombe ecoli): labels + graph nodes, never targets
+  aux_tag: ""                     # "" = full joint graph; "dev" = the miniature built by `python -m gobp.graph.aux_graph --dev`
+  pool: false                    # plan_next.md part B: the run uses the merged annotation pool (gobp.merged): the pool bar applies
+  pool_nodes: false              # E33m / E33cm: the pool's proteins as gene nodes of the heterogeneous graph (no gene-gene edges)
+  relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn]
+model:
+  d: 256
+  layers: 2                      # graph message-passing layers
+  term_layers: 3                 # R-GCN layers of the term encoder
+  facets: 4
+  dropout: 0.2
+  dropedge: 0.2
+  id_dropout: 0.5
+  term_encoder: true             # false: linear head (E07)
+  prototype: false               # term prototypes (E09, E11)
+  label_input: false             # protein-side label summaries (E10, E11)
+  label_keep: 0.5                # probability that a non-seed training protein's labels are visible
+  term_inputs: [text, spectral, scalars, id]   # E15: any subset of these term-encoder inputs
+  text_model: minilm             # minilm | pubmedbert (term_text_<name>.npy from features.term --text-model)
+  term_scope: all                # all: whole BP DAG | vocab: training vocabulary only (cheaper, no zero-shot)
+train:
+  loss: bce                      # bce | asl | iaw
+  mcm: false                     # max-constraint module on the training probabilities (E17)
+  batch: 512
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  max_epochs: 100
+  fixed_epochs: 0                # > 0: train exactly this many epochs, no validation (final retrain on the test split)
+  patience: 10
+  device: cpu                    # cpu | cuda | auto
+  sampling: uniform              # uniform | species_balanced (E23)
+  overfit: 0                     # > 0: train on this many proteins and report train wFmax (M6.3 sanity check)

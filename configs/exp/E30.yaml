@@ -1,0 +1,5 @@
+exp_id: E30
+description: E11 + transferred-network relations net_transfer_x and interolog (WP7; interaction partners of similar proteins in other species; needs `python -m gobp.graph.transfer`)
+model: {prototype: true, label_input: true}
+data:
+  relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, net_transfer_x, interolog]

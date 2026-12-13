@@ -1,0 +1,3 @@
+exp_id: E35
+description: E34 + guilt by association in the head - per relation the share of a protein's neighbours annotated with each term, one learned weight per relation (co-expression, PPI, BioGRID, homology, PLM neighbours) (WP9)
+model: {hetero: true, hetero_parts: [bp], prototype: false, label_input: false, aggr: attn, combine: concat, gate: true, gba_relations: [coexp_string, ppi_string_exp, ppi_biogrid, homology, plm_knn]}

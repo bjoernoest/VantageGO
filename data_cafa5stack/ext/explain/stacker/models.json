@@ -1,0 +1,15 @@
+{
+ "created": "2026-12-08T06:35:48",
+ "commit": "68814c1",
+ "seed": 0,
+ "max_iter": 120,
+ "components": [
+  "mlp",
+  "knn",
+  "blast",
+  "net",
+  "gnn"
+ ],
+ "k": 5,
+ "sklearn": "1.9.1"
+}

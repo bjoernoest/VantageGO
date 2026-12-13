@@ -1,0 +1,4 @@
+exp_id: E48
+description: E47r + confidence-aware aggregation (E45c) - the two network changes that held up on their own (E45c over 3 seeds, E47r on one seed), combined; the profile relations replace the raw BioGRID edges as in E47r
+model: {prototype: true, label_input: true, rel_dropout: 0.25, agg_shrink: 1.0}
+data: {relations: [ppi_string_exp, coexp_string, gi_profile, ppi_profile, homology, ortholog, homology_x, plm_knn]}

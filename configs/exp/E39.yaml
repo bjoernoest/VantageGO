@@ -1,0 +1,5 @@
+exp_id: E39
+description: E38 with temporal training instead of hiding the own labels at inference - sequence residual, label_keep 1, positive-unlabelled + ranking loss, inputs = history labels, targets = gains up to the split start (plan_diagnosis.md Phase 2; needs history_labels.npz and the oof stage, WITH_POOL=1; bar B4m)
+model: {prototype: true, label_input: true, rel_dropout: 0.25, seq_residual: true, label_keep: 1.0}
+data: {pool: true}
+train: {loss: pu, neg_weight: 0.2, rank_weight: 0.5, rank_samples: 32, temporal: true}

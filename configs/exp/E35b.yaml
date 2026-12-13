@@ -1,0 +1,3 @@
+exp_id: E35b
+description: E34 + guilt by association from co-expression only (WP9)
+model: {hetero: true, hetero_parts: [bp], prototype: false, label_input: false, aggr: attn, combine: concat, gate: true, gba_relations: [coexp_string]}

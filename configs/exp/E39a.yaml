@@ -1,0 +1,4 @@
+exp_id: E39a
+description: E31 + temporal training - inputs = every protein's labels at the history snapshot (val 2020-12-01), targets = the terms gained up to the split start, history terms masked from the loss; the evaluation task shifted back in time (plan_diagnosis.md Phase 2 fix 1; needs history_labels.npz)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+train: {temporal: true}

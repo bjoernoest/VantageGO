@@ -1,0 +1,5 @@
+exp_id: E31b
+description: E30 + relation dropout 0.25 (transferred relations stay available to nodes whose own network is hidden; WP7)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data:
+  relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, net_transfer_x, interolog]

@@ -1,0 +1,4 @@
+exp_id: E36
+description: E31 + out-of-fold B4m scores (B4 trained with the merged annotation pool, 5 homology-grouped folds) as node features next to ProtT5; compared with the pool bar (plan_next.md part B; needs `python -m gobp.models.oof`, WITH_POOL=1)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {features: prott5+b4m_oof, pool: true}

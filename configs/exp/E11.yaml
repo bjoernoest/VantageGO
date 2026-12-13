@@ -1,0 +1,3 @@
+exp_id: E11
+description: E08 + prototypes + label-as-input (main candidate)
+model: {prototype: true, label_input: true}

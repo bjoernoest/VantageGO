@@ -1,0 +1,4 @@
+exp_id: E19
+description: Zero-shot - 200 BP terms (10-100 training annotations, depth >= 4) lose all training labels; term-centric AP on them
+model: {prototype: true, label_input: true, term_scope: all}
+data: {holdout_terms: 200}

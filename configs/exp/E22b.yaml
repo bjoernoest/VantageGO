@@ -1,0 +1,5 @@
+exp_id: E22b
+description: E11 without the cross-species relations (ortholog, homology_x)
+model: {prototype: true, label_input: true}
+data:
+  relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, plm_knn]

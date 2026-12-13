@@ -1,0 +1,12 @@
+{
+ "created": "2026-12-08T17:39:49",
+ "commit": "68814c1",
+ "model": "gnn",
+ "steps": 32,
+ "rows": 8973,
+ "skipped": 27,
+ "max_abs_score_check": 1.9202894576686447e-06,
+ "max_abs_ig_error": 0.1306592510363771,
+ "median_abs_ig_error": 0.006891114901918627,
+ "max_label_check": 5.832407623529434e-07
+}

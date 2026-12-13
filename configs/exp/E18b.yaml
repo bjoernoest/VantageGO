@@ -1,0 +1,4 @@
+exp_id: E18b
+description: E11 with ProtT5 and ESM-2 embeddings concatenated (multi-PLM input; run gobp.features.esm_hpc first)
+model: {prototype: true, label_input: true}
+data: {features: prott5+esm2}

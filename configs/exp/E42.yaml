@@ -1,0 +1,4 @@
+exp_id: E42
+description: E31 + structural similarity edges - ProstT5 3Di + Foldseek all-vs-all, top 10 per protein, weight = homology probability (plan_diagnosis.md Phase 3.3; needs the structure stage, WITH_STRUCTURE=1)
+model: {prototype: true, label_input: true, rel_dropout: 0.25}
+data: {relations: [ppi_string_exp, coexp_string, ppi_biogrid, gi_biogrid, homology, ortholog, homology_x, plm_knn, structure]}
