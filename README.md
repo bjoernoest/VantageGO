@@ -52,6 +52,7 @@ bash pipeline/02_frozen_track.sh --dry-run                    # then without --d
 | 15 | `15_graphlets.sh` | graphlets of the STRING graph | `docs/GRAPHLETS_RUN.md` |
 | 16 | `16_paper_figures.sh` | every table and figure from `reports/` | |
 | 17 | `17_explorer.sh` | the explorer page | `docs/CAFA5STACK_EXT_RUN.md` 3.10 |
+| 18 | `18_calibration.sh` | how often each score is right, on the held-out folds (for the explorer) | |
 
 Order matters where a step needs the previous one's output (03 after 02, 05 to 07 after 03, 11 after 10, 13 after 12). Every
 ground-truth look is pre-declared in the guides and logged in `reports/*/final_runs.log`; nothing is tuned on it.
@@ -65,6 +66,10 @@ bash pipeline/17_explorer.sh            # writes explorer/index.html (about 6 MB
 Nothing has to run on the cluster for this page: the tables above are the output of one earlier run of `pipeline/14_paper_runs.sh`
 (its explanation part, `scripts/slurm/submit_cafa5_explain.sh`), and `17_explorer.sh` rebuilds the page from them in seconds.
 Rerun the explanation job only to explain other proteins or models; it needs the frozen runs of steps 02, 03 and 05 first.
+
+`18_calibration.sh` is the one explorer input that does need the cluster: it retrains the stacker fold by fold and counts how
+many predictions in each score band are true, writing `paper_cafa5/explorer_calibration.tsv` (a few kilobytes, kept in git).
+With that file the page says, beside every score, how often scores like it were right; without it that line is left out.
 
 Push `explorer/index.html` to `main`; the workflow publishes it (set Settings > Pages > Source to GitHub Actions once). Without the
 cluster-only tables the stacker and GNN-logit panels read "not exported".

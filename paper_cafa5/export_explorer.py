@@ -119,6 +119,9 @@ def build(top_nb: int, rep: Path = REP, data: Path = DATA) -> dict:
     if summ is not None:
         for r in summ.itertuples():
             glob.setdefault(str(r.metric), {})[str(r.group)] = r4(r.value)
+    cal = read(HERE / "explorer_calibration.tsv")  # calibration.py (cluster): hit rate per score bin on held-out proteins
+    if cal is not None and len(cal):
+        out["cal"] = json.loads(cal.round(4).to_json(orient="records"))
     out["acc"] = list(acc)
     names = read(HERE / "explorer_names.tsv")  # fetch_protein_names.py: gene, protein name, species from UniProt
     if names is not None:

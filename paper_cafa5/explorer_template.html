@@ -95,10 +95,23 @@ body.simple .adv{display:none!important}
 .plate .fig{height:clamp(360px,48vw,620px)}
 .sel{position:relative;z-index:1}.sel h2{margin:2px 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
-.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.nbinfo{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:14px;display:none}
+.nbinfo.on{display:block}.nbinfo h4{margin:0 0 4px;font-size:15px}.nbinfo .ev{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:8px;align-items:center;margin:3px 0}
+.nbinfo .ev .track{height:10px;background:var(--line);border-radius:4px;overflow:hidden}.nbinfo .ev .track i{position:static;display:block;height:100%}
+.fa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:0 0 10px;font-size:13px}
+.fa h5{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.fa ul{margin:0;padding:0;list-style:none}.fa li{padding:2px 0}
+.fa button{border:0;background:none;color:inherit;cursor:pointer;padding:0;text-align:left;font-size:13px}
+.fa button:hover{text-decoration:underline}.fa .n{color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:560px){.fa{grid-template-columns:minmax(0,1fr)}}
+.nbinfo .x{float:right;border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;line-height:1;min-width:32px;min-height:32px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .note{display:block;flex:1 1 100%;line-height:1.45}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .seg{display:inline-flex;margin-top:10px;border:1px solid var(--line);border-radius:22px;padding:3px;background:var(--bg)}
 .seg button{height:38px;padding:0 14px;border:0;border-radius:19px;background:none;cursor:pointer;font-size:14px}
 .seg button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn.sm{height:34px;min-width:0;padding:0 12px;border-radius:17px;font-size:13px}
 .nums{display:flex;flex-direction:column;gap:12px}
 .num{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .num b{display:block;font-size:clamp(28px,3vw,38px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
@@ -117,14 +130,17 @@ body.simple .adv{display:none!important}
   </div>
   <div class="plate">
     <div class="sel"><p class="small mute" style="margin:0" id="selmeta"></p><h2 id="selname"></h2>
-      <div class="seg" role="tablist" id="mode"><button class="on" data-m="nb" role="tab">Network partners</button><button data-m="all" role="tab">All methods</button></div></div>
+      <div class="acts"><button class="btn sm" id="share" title="copy a link that opens this very prediction">Copy link</button><button class="btn sm" id="dlpred" title="this protein's predictions as a tab-separated file">Download predictions</button><button class="btn sm" id="dlnb" title="the partners of this prediction with their evidence, as a tab-separated file">Download partners</button><span class="small mute" id="actmsg"></span></div>
+      <div class="seg" role="tablist" id="mode"><button class="on" data-m="nb" role="tab">Partners</button><button data-m="ev" role="tab">Evidence</button><button data-m="all" role="tab">Methods</button></div></div>
     <div class="fig" id="egoF"><svg id="ego" role="img" aria-label="Neighbours of the protein by their contribution"></svg></div>
+    <div class="nbinfo" id="nbinfo" aria-live="polite"></div>
+    <div class="fa" id="fa"></div>
     <div class="legend" id="egoleg">
       <span><i class="dot" style="background:var(--pink)"></i>partner supports the prediction</span>
       <span><i class="dot" style="background:var(--blue)"></i>argues against it</span>
       <span><i class="dot" style="background:var(--pink)"></i>filled: partner already known to have this function</span>
       <span><i class="dot" style="border:2px solid var(--pink)"></i>hollow: not known to</span>
-      <span>closer to the centre: more influence · outer ring colour: kind of evidence linking them · click a partner to open it</span>
+      <span class="note">Closer to the centre: more influence. Outer ring colour: the kind of evidence linking them. Click a partner, or the link itself, for details. <i>Evidence</i> splits every link by kind of evidence; <i>Methods</i> compares all prediction methods.</span>
     </div>
   </div>
   <div class="nums" id="nums"></div>
@@ -147,7 +163,10 @@ body.simple .adv{display:none!important}
 .nbt th{font-weight:600;color:var(--mute);font-size:13px}.nbt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stk{display:flex;height:12px;border-radius:4px;overflow:hidden}
 .scroll{overflow-x:auto}
-#stack .row{grid-template-columns:11em minmax(0,1fr) 4.2em}
+#stack .row{grid-template-columns:11em minmax(0,1fr) 7.6em}
+#stack .v{text-align:right}
+.dis{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;font-size:11px;font-weight:700;background:#4f8cff33;color:var(--blue);border:1px solid #4f8cff66;vertical-align:1px}
+.dis.soft{background:none;color:var(--mute);border-color:var(--line);font-weight:400}
 body.simple #stackcard{grid-column:1/-1}
 .tgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:center}
 @media(max-width:760px){.tgrid{grid-template-columns:minmax(0,1fr)}}
@@ -221,7 +240,7 @@ const GLOSS = {
   'BLAST': 'Copies functions from proteins with similar sequences.',
   'kNN': 'Nearest neighbours: copies functions from the proteins that a protein language model finds most similar.',
   'label propagation': 'The simplest network method: the share of the protein\u2019s partners that already have the function.',
-  'confidence': 'The final model\u2019s score, from 0 to 100%. On held-out data, predictions at 90% are right most of the time and those near 50% about half the time.',
+  'confidence': 'The final model\u2019s score, from 0 to 100%. Where the page gives a measured hit rate beside it, that number comes from held-out proteins the model never trained on (paper_cafa5/calibration.py): the share of predictions in the same score range that were right. Held-out proteins are studied proteins, whose functions are recorded more completely than those of an unknown protein, so treat the figure as a guide, not a guarantee.',
   'messages': 'What a partner passes on about itself (its sequence features), so similar partners point to similar functions.',
   'labels': 'Whether a partner is already known to have the function.',
   'logit': 'Log-odds: the score before it is turned into a percentage. 0 is 50%, +2 about 88%, -2 about 12%. Parts of a score on this scale simply add up.',
@@ -237,6 +256,14 @@ const CHX = {textmining: 'papers that mention both proteins', database: 'known c
 const CHN = {textmining: 'text mining', database: 'curated databases', experimental: 'experiments', coexpression: 'co-expression',
   'shared partners': 'shared partners', neighborhood: 'gene neighbourhood', fusion: 'gene fusion', cooccurence: 'co-occurrence'};
 const CHP = Object.fromEntries(Object.keys(CHX).map(k => [k, `${CHN[k]} (${CHX[k]})`]));
+// measured hit rate for a score, from the held-out folds (paper_cafa5/calibration.py); null when the table is not in this export
+function hitRate(v, used, aspect) {
+  if (v == null || !(D.cal || []).length) return null;
+  const model = used === 'mean fusion' ? 'mean fusion' : 'stacker';
+  const pick = sel => (D.cal || []).find(r => r.model === model && r.aspect === aspect && r.selection === sel && v >= r.lo && (v < r.hi || (r.hi === 1 && v <= 1)));
+  const r = pick('explained') || pick('all');
+  return r && r.n >= 30 ? r : null;
+}
 const confWord = v => v == null ? '' : v >= .9 ? 'very confident' : v >= .7 ? 'confident' : v >= .5 ? 'fairly confident' : v >= .3 ? 'unsure' : 'doubtful';
 const netWord = x => x >= 1.5 ? 'strongly' : x >= .5 ? 'clearly' : x >= .1 ? 'slightly' : x > -.1 ? 'hardly' : 'not';
 const pct = v => v == null ? '–' : Math.round(v * 100) + '%';
@@ -264,6 +291,8 @@ const nbOf = cid => NB[cid] || (NB[cid] = (D.nb[cid] || []).map(r => {
 }).sort((a, b) => Math.abs(b.tot) - Math.abs(a.tot)));
 const posShares = n => { const e = Object.entries(n.chs).filter(([, v]) => v > 0), t = e.reduce((s, [, v]) => s + v, 0);
   return t > 0 ? e.map(([c, v]) => [c, v / t]) : [[n.ch, 1]]; };
+const evShares = n => { const e = Object.entries(n.chs).map(([c, v]) => [c, Math.abs(v)]).filter(([, v]) => v > 0), t = e.reduce((s, [, v]) => s + v, 0);
+  return t > 0 ? e.map(([c, v]) => [c, v / t]).sort((a, b) => b[1] - a[1]) : [[n.ch, 1]]; };
 const netOf = cid => nbOf(cid).reduce((s, n) => s + n.tot, 0);
 const MAXNET = Math.max(...D.cases.map(c => netOf(String(c[0]))), 1e-9);
 let P = null, C = null, A = 0;
@@ -288,17 +317,18 @@ function setProtein(p) {
   if (!byProt.has(p)) return;
   P = p; $('ptitle').innerHTML = `<small>Why the model predicts the functions of</small>${esc(gene(p))}`; $('q').value = '';
   $('psub').innerHTML = [pname(p) && esc(pname(p)), species(p) && `<i>${esc(species(p))}</i>`, uni(p)].filter(Boolean).join(' · ');
-  try { if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p); } catch (e) {}
+  try { if (decodeURIComponent(location.hash.slice(1)).split('/')[0] !== p) history.replaceState(null, '', '#' + encodeURIComponent(p)); } catch (e) {}
   const cs = byProt.get(p), pick = cs.slice().sort((x, y) => netOf(String(y[0])) - netOf(String(x[0])))[0];
   A = pick[2]; setCase(pick); drawAtlas();
 }
 function setCase(c) {
   C = c; A = c[2]; drawPreds();
+  try { history.replaceState(null, '', '#' + encodeURIComponent(P) + '/' + encodeURIComponent(c[3])); } catch (e) {}
   const cid = String(c[0]), nb = nbOf(cid);
   $('selmeta').innerHTML = `${def(ASW[AS[c[2]]], ASL[AS[c[2]]])} · ${goLink(c[3])} · ${pct(c[6])} sure<span class="adv"> · rank ${c[5]} · stacker score ${c[6] == null ? '–' : c[6].toFixed(3)}</span>`;
   $('selname').textContent = c[4];
-  drawVerdict(c, nb);
-  drawPlate(cid, nb, true); drawNums(cid, nb); drawFlow(nb); drawParts(cid, nb); drawChan(nb); drawCurve(nb); drawStack(cid); drawTable(nb); drawExact(cid);
+  drawVerdict(c, nb); $('nbinfo').classList.remove('on');
+  drawFor(nb); drawPlate(cid, nb, true); drawNums(cid, nb); drawFlow(nb); drawParts(cid, nb); drawChan(nb); drawCurve(nb); drawStack(cid); drawTable(nb); drawExact(cid);
 }
 
 // ---------- the summary in words
@@ -307,6 +337,8 @@ function drawVerdict(c, nb) {
   const net = g ? g[2] + g[3] : nb.reduce((s, n) => s + n.tot, 0);
   const who = `<b>${esc(gene(P))}</b>${pname(P) && pname(P) !== gene(P) ? ` (${esc(pname(P).charAt(0).toLowerCase() + pname(P).slice(1))}${species(P) ? ', ' + esc(species(P).replace(/^.*\((.*)\)$/, '$1')) : ''})` : ''}`;
   let h = `<p class="lead1">The model is ${pct(c[6])} sure (${confWord(c[6])}) that ${who} ${ASV[a]} <b>${esc(c[4])}</b>.</p>`;
+  const hr = hitRate(c[6], st && st.used, a);
+  if (hr) h += `<p class="small mute" style="margin:-2px 0 8px">What that means: of held-out predictions scored ${Math.round(hr.lo * 100)}\u2013${Math.round(hr.hi * 100)}% for ${ASW[a]}, <b>${Math.round(hr.rate * 100)}%</b> were right (${hr.hits.toLocaleString()} of ${hr.n.toLocaleString()}).</p>`;
   const sup = nb.filter(n => n.tot > 0), car = [...new Set(sup.filter(n => n.lab > 0).map(n => gene(n.acc)))].slice(0, 4).map(esc);
   const w = netWord(net);
   if (w === 'not') h += `<p>Its ${def('partner', 'network partners')} in ${def('STRING')} argue against this; the prediction rests on other evidence.</p>`;
@@ -326,12 +358,31 @@ function drawVerdict(c, nb) {
   for (const n of sup) for (const [ch, v] of Object.entries(n.chs)) if (v > 0) { by[ch] = (by[ch] || 0) + v; T += v; }
   const lead = Object.entries(by).sort((x, y) => y[1] - x[1])[0];
   if (lead && T && w !== 'not' && w !== 'hardly') h += `<p>The largest share of this support, ${Math.round(lead[1] / T * 100)}%, comes through links from ${esc(CHN[lead[0]] || lead[0])}${CHX[lead[0]] ? ': ' + esc(CHX[lead[0]]) : ''}.</p>`;
+  // what argues against it: partners pulling the other way, and the protein's own sequence
+  const ag = nb.filter(n => n.tot < 0).sort((x, y) => x.tot - y.tot), agn = [...new Set(ag.map(n => gene(n.acc)))].slice(0, 4).map(esc);
+  const agSum = ag.reduce((s, n) => s + n.tot, 0), seqDown = g && g[1] < 0;
+  if (agn.length || seqDown) {
+    const bits = [];
+    if (agn.length) bits.push(`${ag.length} partner${ag.length > 1 ? 's' : ''} pull${ag.length > 1 ? '' : 's'} the other way (${agn.join(', ')}${ag.length > agn.length ? ' and others' : ''}${agSum < -.3 ? '' : ', only slightly'})`);
+    if (seqDown) bits.push('the protein\u2019s own sequence points away from this function');
+    h += `<p><b style="color:${BLUE}">Against it:</b> ${bits.join('; ')}.</p>`;
+  }
   h += `<p class="care">A prediction, not a measurement: check it against what is known about ${car.length ? 'these partners' : 'this protein'}. ${goLink(c[3])} explains the term.</p>`;
   $('verdict').innerHTML = h;
 }
 
+function drawFor(nb) {
+  const mk = (list, title, col) => `<div><h5 style="color:${col}">${title}</h5>` + (list.length
+    ? `<ul>${list.slice(0, 5).map(n => `<li><button data-acc="${esc(n.acc)}" data-rel="${n.rel}">${esc(gene(n.acc))}</button> <span class="n">${f(n.tot, 2)}</span>${n.lab > 0 ? ' <span class="n">· has it</span>' : ''}</li>`).join('')}` +
+      (list.length > 5 ? `<li class="n">and ${list.length - 5} more</li>` : '') + '</ul>'
+    : '<p class="n" style="margin:0">none</p>') + '</div>';
+  const pos = nb.filter(n => n.tot > 0), neg = nb.filter(n => n.tot < 0).sort((a, b) => a.tot - b.tot);
+  $('fa').innerHTML = mk(pos, `For (${pos.length})`, PINK) + mk(neg, `Against (${neg.length})`, BLUE);
+}
+$('fa').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPartner(b.dataset.acc, b.dataset.rel); });
+
 // ---------- ego network
-function drawEgo(nb, animate) {
+function drawEgo(nb, animate, byEv) {
   const s = $('ego'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
   const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 30, small = W < 520;
   if (!nb.length) { s.innerHTML = `<text x="${cx}" y="${cy}" text-anchor="middle" fill="${MUTE}" font-size="14">No neighbour attributions for this prediction</text>`; return; }
@@ -351,19 +402,32 @@ function drawEgo(nb, animate) {
     start += k;
   }
   const top = new Set(nb.slice(0, small ? 4 : 8));
-  let edges = '', nodes = '';
+  let edges = '', nodes = '', hits = '';
   order.forEach((n, i) => {
     const a = (i + .5) / N * 2 * Math.PI - Math.PI / 2, rad = R * (.3 + .66 * rk.get(n) / Math.max(N - 1, 1));
     const x = cx + rad * Math.cos(a), y = cy + rad * Math.sin(a), col = n.tot >= 0 ? PINK : BLUE, q = Math.sqrt(Math.abs(n.tot) / mx);
     const nr = 4 + 8 * q, d = `${(rk.get(n) * 25)}ms`;
+    hits += `<line class="hit" data-acc="${esc(n.acc)}" data-rel="${n.rel}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#000" stroke-opacity="0" stroke-width="12" pointer-events="stroke" style="cursor:pointer"><title>Link to ${esc(gene(n.acc))} · click for the evidence behind it</title></line>`;
+    if (byEv) {  // the link split into segments by kind of evidence, the partner as a pie of the same shares
+      const sh = evShares(n); let f0 = 0, pie = '', a0 = -Math.PI / 2;
+      for (const [ch, s] of sh) { const f1 = f0 + s;
+        edges += `<line x1="${cx + (x - cx) * f0}" y1="${cy + (y - cy) * f0}" x2="${cx + (x - cx) * f1}" y2="${cy + (y - cy) * f1}" stroke="${chc(ch)}" stroke-opacity="${.55 + .4 * q}" stroke-width="${1.5 + 7 * q}"/>`;
+        const a1 = a0 + s * 2 * Math.PI;
+        pie += s > .999 ? `<circle cx="${x}" cy="${y}" r="${nr + 1}" fill="${chc(ch)}"/>` :
+          `<path d="M${x} ${y}L${x + (nr + 1) * Math.cos(a0)} ${y + (nr + 1) * Math.sin(a0)}A${nr + 1} ${nr + 1} 0 ${s > .5 ? 1 : 0} 1 ${x + (nr + 1) * Math.cos(a1)} ${y + (nr + 1) * Math.sin(a1)}Z" fill="${chc(ch)}"/>`;
+        f0 = f1; a0 = a1; }
+      nodes += `<g style="cursor:pointer" data-acc="${esc(n.acc)}" data-rel="${n.rel}">${pie}<circle cx="${x}" cy="${y}" r="${nr + 2.5}" fill="none" stroke="${n.lab > 0 ? INK : 'none'}" stroke-width="2"/>` +
+        `<circle cx="${x}" cy="${y}" r="${nr + 6}" fill="transparent"/><title>${esc(gene(n.acc))}: ${sh.map(([c, s]) => `${CHN[c] || c} ${Math.round(s * 100)}%`).join(', ')} · click for details</title></g>`;
+    } else {
     edges += `<line class="edge-in" ${an} style="--l:${rad.toFixed(0)};animation-delay:${d}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${col}" stroke-opacity="${.35 + .55 * q}" stroke-width="${.8 + 6 * q}" ${n.rel === 'profile' ? 'stroke-dasharray="5 4"' : ''}/>`;
-    nodes += `<circle class="node-in" ${an} style="animation-delay:${d};cursor:pointer" data-acc="${esc(n.acc)}" cx="${x}" cy="${y}" r="${nr}" fill="${n.lab > 0 ? col : BG2}" stroke="${col}" stroke-width="2" ${q > .6 ? 'filter="url(#glow)"' : ''}><title>${esc(gene(n.acc))}${gene(n.acc) !== n.acc ? ' (' + esc(n.acc) + ')' : ''}${pname(n.acc) ? ' · ' + esc(pname(n.acc)) : ''} · ${n.tot >= 0 ? 'supports' : 'argues against'} (${f(n.tot, 2)}) · linked by ${esc(n.ch)}${n.lab > 0 ? ' · has the function' : ''}</title></circle>`;
+    nodes += `<circle class="node-in" ${an} style="animation-delay:${d};cursor:pointer" data-acc="${esc(n.acc)}" data-rel="${n.rel}" cx="${x}" cy="${y}" r="${nr}" fill="${n.lab > 0 ? col : BG2}" stroke="${col}" stroke-width="2" ${q > .6 ? 'filter="url(#glow)"' : ''}><title>${esc(gene(n.acc))}${gene(n.acc) !== n.acc ? ' (' + esc(n.acc) + ')' : ''}${pname(n.acc) ? ' · ' + esc(pname(n.acc)) : ''} · ${n.tot >= 0 ? 'supports' : 'argues against'} (${f(n.tot, 2)}) · linked by ${esc(n.ch)}${n.lab > 0 ? ' · has the function' : ''} · click for details</title></circle>`;
+    }
     if (top.has(n)) {
       const lx = x + (nr + 5) * Math.cos(a), ly = y + (nr + 5) * Math.sin(a), anc = Math.cos(a) > .25 ? 'start' : Math.cos(a) < -.25 ? 'end' : 'middle';
       lab += `<text x="${lx}" y="${ly}" text-anchor="${anc}" dominant-baseline="middle" fill="${INK}" font-size="12" font-weight="700" paint-order="stroke" stroke="${BG2}" stroke-width="4">${esc(gene(n.acc))}</text>`;
     }
   });
-  g += edges + nodes + `<circle cx="${cx}" cy="${cy}" r="34" fill="url(#core)"/><circle cx="${cx}" cy="${cy}" r="13" fill="#ffe7a3"/>` +
+  g += edges + hits + nodes + `<circle cx="${cx}" cy="${cy}" r="34" fill="url(#core)"/><circle cx="${cx}" cy="${cy}" r="13" fill="#ffe7a3"/>` +
     `<text x="${cx}" y="${cy + 30}" text-anchor="middle" fill="${INK}" font-size="14" font-weight="800" paint-order="stroke" stroke="${BG2}" stroke-width="5">${esc(gene(P))}</text>`;
   s.innerHTML = g + lab;
 }
@@ -371,8 +435,27 @@ function drawEgo(nb, animate) {
 // ---------- all evidence: term <- stacker members <- their own evidence
 let MODE = 'nb';
 const LEG_NB = $('egoleg').innerHTML;
+function showPartner(acc, rel) {
+  const nb = nbOf(String(C[0])), n = nb.find(x => x.acc === acc && (!rel || x.rel === rel)) || nb.find(x => x.acc === acc), box = $('nbinfo');
+  if (!n) { box.classList.remove('on'); return; }
+  const both = nb.filter(x => x.acc === acc).sort((a, b) => (a.rel === 'profile') - (b.rel === 'profile')), tot = both.reduce((s, x) => s + x.tot, 0);
+  const rows = both.map(x => x.rel === 'profile'
+    ? `<p class="small mute" style="margin:6px 0 2px">${both.length > 1 ? 'Also linked' : 'Linked'} because both bind the same proteins (${def('shared partners', 'shared partners')})${both.length > 1 ? '' : '; STRING has no direct evidence between the two'}.</p>`
+    : `<p class="small mute" style="margin:6px 0 2px">Kinds of STRING evidence behind the link, by their share of this partner\u2019s contribution${x.exact ? '' : ' (main kind only)'}:</p>` +
+      evShares(x).map(([c, s]) => `<div class="ev"><span style="color:${chc(c)}">${esc(CHN[c] || c)}${CHX[c] ? ` <span class="mute small">${esc(CHX[c])}</span>` : ''}</span><span class="track"><i style="width:${s * 100}%;background:${chc(c)}"></i></span><span class="v">${Math.round(s * 100)}%</span></div>`).join('')).join('');
+  const open = byProt.has(acc) && acc !== P ? ` · <a href="#${encodeURIComponent(acc)}">open its own predictions</a>` : '';
+  box.innerHTML = `<button class="x" aria-label="Close">×</button><h4>${uniG(acc)}${pname(acc) ? ` <span class="mute small" style="font-weight:400">${esc(pname(acc))}</span>` : ''}</h4>` +
+    `<p style="margin:0">${tot >= 0 ? 'Supports' : 'Argues against'} this prediction (${f(tot, 2)} log-odds)${n.lab > 0 ? '; already known to have this function' : '; not known to have this function'}${open}.</p>` + rows;
+  box.classList.add('on'); box.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  for (const l of document.querySelectorAll('#ego .hit')) { const on = l.dataset.acc === acc; l.setAttribute('stroke', on ? INK : '#000'); l.setAttribute('stroke-opacity', on ? .35 : 0); }
+  box.querySelector('.x').onclick = () => { box.classList.remove('on'); for (const l of document.querySelectorAll('#ego .hit')) l.setAttribute('stroke-opacity', 0); };
+}
 function drawPlate(cid, nb, animate) {
-  if (MODE === 'nb') { const chs = [...new Set(nb.map(n => n.ch))];
+  if (MODE === 'ev') { const chs = [...new Set(nb.flatMap(n => evShares(n).map(x => x[0])))];
+    $('egoleg').innerHTML = chs.map(c => `<span><i class="dot" style="background:${chc(c)}"></i>${esc(CHN[c] || c)}${CHX[c] ? ` <span class="mute">(${esc(CHX[c])})</span>` : ''}</span>`).join('') +
+      `<span class="note">Each link is split by the kinds of evidence behind it, as shares of what that partner contributed, and the partner\u2019s pie shows the same split. White ring: already has the function. Closer to the centre: more influence. Click a partner, or the link itself, for details.</span>`;
+    drawEgo(nb, animate, true); }
+  else if (MODE === 'nb') { const chs = [...new Set(nb.map(n => n.ch))];
     $('egoleg').innerHTML = LEG_NB + chs.map(c => `<span><i class="dot" style="background:${chc(c)}"></i>${esc(CHN[c] || c)}${CHX[c] ? ` <span class="def" tabindex="0" data-tip="${esc(CHX[c])}">?</span>` : ''}</span>`).join('');
     drawEgo(nb, animate); } else drawEvidence(cid, nb, animate);
 }
@@ -450,12 +533,13 @@ function drawEvidence(cid, nb, animate) {
   s.innerHTML = `<defs><radialGradient id="core"><stop offset="0" stop-color="#fff6d6"/><stop offset=".55" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
     `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${LINE}" stroke-dasharray="1 6" stroke-linecap="round"/>` + edges + nodes + lab;
   $('egoleg').innerHTML = MEMBERS.map(m => `<span><i class="dot" style="background:${MCOL[m.k]}"></i>${def(m.tech, m.name)}</span>`).join('') +
-    `<span>bigger hub: the final score depends more on that method</span><span>network model: partners grouped by kind of evidence · filled: has the function · click a protein to open it</span>`;
+    `<span class="note">Bigger hub: the final score depends more on that method. The network model\u2019s partners are grouped by kind of evidence; filled: has the function. Click a protein to open it.</span>`;
 }
 $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; MODE = b.dataset.m;
   for (const x of $('mode').children) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }
   if (C) drawPlate(String(C[0]), nbOf(String(C[0])), true); });
 $('ego').addEventListener('click', e => { const c = e.target.closest('[data-acc]'); if (!c) return; const a = c.dataset.acc;
+  if (MODE !== 'all') { showPartner(a, c.dataset.rel); return; }
   if (byProt.has(a)) setProtein(a); else window.open('https://www.uniprot.org/uniprotkb/' + encodeURIComponent(a), '_blank', 'noopener'); });
 
 // ---------- headline numbers
@@ -567,7 +651,14 @@ function drawStack(cid) {
     const ks = Object.keys(st.drop).sort((a, b) => st.drop[b] - st.drop[a]);
     const sk = MEMBERS.map(m => m.k).filter(k => st.score[k] != null);
     $('stlead').innerHTML = `How sure each method is on its own. The final score (${pct(C[6])}) combines them, trusting each as much as it earned on held-out proteins.`;
-    $('stack').innerHTML = sk.map(k => `<div class="row"><span>${def(MEMBERS.find(m => m.k === k).tech, MNAME[k])}</span><span class="track"><i style="left:0;width:${st.score[k] * 100}%;background:${MCOL[k]}"></i></span><span class="v">${pct(st.score[k])}</span></div>`).join('') +
+    const fin = C[6];
+    $('stack').innerHTML = sk.map(k => { const d = fin != null && st.score[k] != null ? st.score[k] - fin : 0;
+      const none = !st.score[k];  // exactly 0: this method made no prediction for the term, which is not disagreement
+      const tag = none ? `<span class="dis soft" title="this method made no prediction for this function">no prediction</span>` :
+        d < -.25 ? `<span class="dis" title="this method is much less sure than the final score, so it pulls it down">disagrees</span>` :
+        d < -.1 ? `<span class="dis soft" title="this method is somewhat less sure than the final score">lower</span>` : '';
+      return `<div class="row"><span>${def(MEMBERS.find(m => m.k === k).tech, MNAME[k])}</span><span class="track"><i style="left:0;width:${st.score[k] * 100}%;background:${MCOL[k]}"></i>${fin != null ? `<span class="zero" title="final score ${pct(fin)}" style="left:${fin * 100}%;background:var(--ink)"></span>` : ''}</span><span class="v">${pct(st.score[k])}${tag}</span></div>`; }).join('') +
+      `<p class="small mute" style="margin:8px 0 0">White line: the final score (${pct(fin)}). Methods marked <span class="dis">disagrees</span> are much less sure than it and pull it down; <span class="dis soft">no prediction</span> means the method scored nothing for this function.</p>` +
       `<div class="adv"><p class="small mute" style="margin:14px 0 6px">Drop in the ${def('stacker')}'s score (${st.stack == null ? '–' : st.stack.toFixed(3)}) when one member's score for the term is removed:</p>` + hbars(ks.map(k => ({k: MNAME[k] || k, v: st.drop[k]}))) +
       (Object.keys(st.lo).length ? `<p class="small mute">Log-odds parts: ${Object.entries(st.lo).map(([k, v]) => esc(MNAME[k] || k) + ' ' + f(v)).join(' · ')}.</p>` : '') + '</div>';
   } else {
@@ -649,6 +740,40 @@ $('atl').addEventListener('mousemove', e => { const d = near(e), t = $('tip');
 $('atl').addEventListener('mouseleave', () => $('tip').style.display = 'none');
 $('atl').addEventListener('click', e => { const d = near(e); if (d) { setProtein(d.p); window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); } });
 
+// ---------- share and download
+function save(name, text) {
+  const u = URL.createObjectURL(new Blob([text], {type: 'text/tab-separated-values'})), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+const tsv = rows => rows.map(r => r.map(x => x == null ? '' : String(x).replace(/[\t\n\r]/g, ' ')).join('\t')).join('\n') + '\n';
+function msg(s) { $('actmsg').textContent = s; setTimeout(() => { if ($('actmsg').textContent === s) $('actmsg').textContent = ''; }, 4000); }
+const caseLink = c => location.origin + location.pathname + '#' + encodeURIComponent(P) + '/' + encodeURIComponent(c[3]);
+$('share').onclick = async () => { const u = caseLink(C);
+  try { await navigator.clipboard.writeText(u); msg('Link copied'); } catch (e) { prompt('Copy this link:', u); } };
+$('dlpred').onclick = () => {
+  const rows = [['protein', 'gene', 'protein_name', 'species', 'aspect', 'term', 'term_name', 'rank', 'score', 'confidence',
+                 'information_accretion', 'network_logit', 'partners_with_term', 'partners_total', 'score_gnn', 'score_net',
+                 'score_blast', 'score_knn', 'score_mlp']];  // one row per prediction of this protein
+  for (const c of byProt.get(P).slice().sort((x, y) => x[2] - y[2] || x[5] - y[5])) {
+    const cid = String(c[0]), g = D.gnn[cid], st = D.stack[cid], ne = D.net[cid], s = (st && st.score) || {};
+    rows.push([P, gene(P), pname(P), species(P), ASL[AS[c[2]]], c[3], c[4], c[5], c[6], confWord(c[6]), c[7],
+               g ? (g[2] + g[3]).toFixed(4) : '', ne ? ne[1] : '', ne ? ne[2] + ne[3] : '',
+               s.gnn, s.net, s.blast, s.knn, s.mlp]);
+  }
+  save(`${gene(P)}_predictions.tsv`, tsv(rows)); msg(`${rows.length - 1} predictions saved`);
+};
+$('dlnb').onclick = () => {
+  const nb = nbOf(String(C[0]));
+  const chs = [...new Set(nb.flatMap(n => Object.keys(n.chs)))].sort();
+  const rows = [['protein', 'term', 'term_name', 'partner', 'partner_gene', 'link', 'direction',
+                 'contribution', 'from_messages', 'from_label', 'partner_has_term', 'link_weight',
+                 ...chs.map(c => 'share_' + c.replace(/ /g, '_'))]];
+  for (const n of nb) rows.push([P, C[3], C[4], n.acc, gene(n.acc), n.rel === 'profile' ? 'shared partners' : 'STRING',
+    n.tot >= 0 ? 'for' : 'against', n.tot.toFixed(4), n.mp.toFixed(4), n.lab.toFixed(4), n.lab > 0 ? 'yes' : 'no', n.w.toFixed(4),
+    ...chs.map(c => { const sh = evShares(n).find(x => x[0] === c); return sh ? sh[1].toFixed(3) : ''; })]);
+  save(`${gene(P)}_${C[3].replace(':', '')}_partners.tsv`, tsv(rows)); msg(`${nb.length} partners saved`);
+};
+
 // ---------- picker and events
 const q = $('q'), sug = $('sug');
 function showSug() {
@@ -668,7 +793,14 @@ $('preds').addEventListener('click', e => { const b = e.target.closest('.term');
 $('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; A = +b.dataset.a;
   const c = byProt.get(P).filter(c => c[2] === A).sort((x, y) => x[5] - y[5])[0]; if (c) setCase(c); });
 document.addEventListener('keydown', e => { if (e.target === q) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
-window.addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && h !== P && byProt.has(h)) setProtein(h); });
+function fromHash(h) {  // "#P40155" or "#P40155/GO:0007031" (one prediction)
+  const [p, term] = decodeURIComponent(h).split('/');
+  if (!byProt.has(p)) return false;
+  if (p !== P) setProtein(p);
+  if (term) { const c = byProt.get(p).find(x => x[3] === term); if (c) setCase(c); }
+  return true;
+}
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== P) fromHash(h); });
 drawTrust();
 const ro = new ResizeObserver(() => { drawTrust(); if (!C) return; const nb = nbOf(String(C[0])); drawPlate(String(C[0]), nb, false); drawFlow(nb); drawCurve(nb); drawAtlas(); });
 for (const id of ['egoF', 'flowF', 'curve', 'atlasF', 'faithF']) { const el = $(id); if (el) ro.observe(el); }
@@ -686,9 +818,9 @@ for (const el of document.querySelectorAll('.def[data-g]')) el.dataset.tip = GLO
 $('gloss').innerHTML = Object.entries(GLOSS).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 const has = D.meta.has;
 $('built').textContent = `Built ${D.meta.created} from ${D.meta.proteins} proteins and ${D.meta.cases} predictions. Panels in this export: ${Object.keys(has).filter(k => has[k]).join(', ')}.`;
-const h0 = decodeURIComponent(location.hash.slice(1));
+const h0 = location.hash.slice(1);
 // first visit: PEX17, the worked example of the paper, when it is in this export
-setProtein(byProt.has(h0) ? h0 : byProt.has('P40155') ? 'P40155' : PS.slice().sort((a, b) => b.net - a.net)[Math.min(3, PS.length - 1)].p);
+if (!(h0 && fromHash(h0))) setProtein(byProt.has('P40155') ? 'P40155' : PS.slice().sort((a, b) => b.net - a.net)[Math.min(3, PS.length - 1)].p);
 }
 {
   const raw = document.getElementById('data').textContent.trim();
