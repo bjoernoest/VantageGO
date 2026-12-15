@@ -70,6 +70,7 @@ text mining: share of the positive network part; of the STRING evidence & 53\%; 
 stacker with non-experimental annotations, ranking score & 0.549 [0.541, 0.559] & Table~\ref{tab:main} \\
 stacker $-$ mean fusion, both with non-experimental annotations & +0.005 [0.002, 0.010] & Table~\ref{tab:s-paired} \\
 mean of the two stackers (final system), ranking score & 0.552 [0.544, 0.562] & Table~\ref{tab:main} \\
+mean of the two stackers $-$ stacker, ranking score & +0.003 [0.000, 0.006] & Section~\ref{sec:stack} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -181,8 +182,9 @@ and dropping only the non-experimental annotation features costs 0.031, 0.027 an
 it by at most 0.005 (Supplementary Table~\ref{tab:s-stack-ext}). On the benchmark the extended stacker scores 0.541, 0.008 below
 the stacker; it is better on NK BP (0.406 against 0.403) and NK MF (0.640 against 0.637) and worse on LK BP (0.457 against
 0.465), LK MF (0.524 against 0.548) and NK CC (0.616 against 0.626). The mean of the two stackers scores 0.552, the highest
-of our systems, or level with the stacker, in five of the six NK and LK cells (Table~\ref{tab:main}); no paired interval against the stacker is
-available yet \todo{paper\_data.py: extension\_fused $-$ stack\_all}. Supplementary Table~\ref{tab:s-leaderboard} lists it next to the published
+of our systems, or level with the stacker, in five of the six NK and LK cells (Table~\ref{tab:main}). Paired against the
+stacker it is $+0.003$ [0.000, 0.006] on the ranking score ($P$(not better) $=0.024$), just above the run-to-run
+spread: $+0.006$ [0.001, 0.012] on NK BP and $+0.012$ [0.002, 0.020] on NK MF, level in the other four cells. Supplementary Table~\ref{tab:s-leaderboard} lists it next to the published
 final scores of the CAFA5 leaderboard, which come from the competition and were not re-scored; our harness reproduces the
 released baselines (Section~\ref{sec:eval}). ProtBoost's GO-graph parts on the
 extended stacker (Supplementary Table~\ref{tab:s-gostack}): post-processing alone changes the score by less than 0.001, the
@@ -237,7 +239,7 @@ once each; it is not used for any claim, and its best model (0.510) and ensemble
 zero-shot predictor and its gated hybrid with the extended stacker were scored once each, the hybrid only after its rule had
 qualified it on the held-out folds, followed by one rescoring of the saved files for the intervals and the vocabulary
 analysis. Three
-reranking variants of the GNN were also scored once each \todo{results not yet in the repository}.
+reranking variants of the GNN were also scored once each, as exploratory controls; they are not used for any claim.
 
 \subsection*{S2 Evaluation harness}
 

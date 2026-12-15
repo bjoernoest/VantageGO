@@ -16,7 +16,7 @@
 
 \title{What protein networks add to function prediction, and why:\\ controlled tests on the CAFA5 benchmark}
 \author{\todo{authors}}
-\date{\todo{date}}
+\date{\today}
 
 \begin{document}
 \maketitle
@@ -386,7 +386,8 @@ The stacker beats the mean fusion, and with the non-experimental annotations it 
 (Table~\ref{tab:main}; stacker for BP and CC, mean fusion for MF). It relies most on the GNN: removing the GNN's score lowers
 the combined score most for about 40\% of its top predictions (Supplementary Table~\ref{tab:s-explain}). An extended stacker
 with more members and features does not improve on it (Supplementary Table~\ref{tab:s-stack-ext}), and the mean of the two
-stackers, fixed in advance as the final system, reaches 0.552, our best score; Supplementary Table~\ref{tab:s-leaderboard}
+stackers, fixed in advance as the final system, reaches 0.552, our best score, though only slightly above the stacker
+(+0.003 [0.000, 0.006]); Supplementary Table~\ref{tab:s-leaderboard}
 places it next to the published CAFA5 leaderboard. ProtBoost's GO-graph stacker and post-processing~\cite{chervov2024} raise
 the extended stacker only to the level of the stacker (Supplementary Table~\ref{tab:s-gostack}). Our GNN is level overall
 with our DeepGraphGO re-implementation, and an attention variant performs like it (Supplementary Tables~\ref{tab:s-k5}

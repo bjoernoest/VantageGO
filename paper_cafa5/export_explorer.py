@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
 REP = ROOT / "reports" / "cafa5stack_ext" / "explain"
 DATA = ROOT / "data_cafa5stack" / "ext" / "explain"
 TEMPLATE = Path(__file__).with_name("explorer_template.html")
@@ -119,6 +120,12 @@ def build(top_nb: int, rep: Path = REP, data: Path = DATA) -> dict:
         for r in summ.itertuples():
             glob.setdefault(str(r.metric), {})[str(r.group)] = r4(r.value)
     out["acc"] = list(acc)
+    names = read(HERE / "explorer_names.tsv")  # fetch_protein_names.py: gene, protein name, species from UniProt
+    if names is not None:
+        nm = {r.accession: r for r in names.fillna("").itertuples()}
+        expl = set(cases.protein)  # full names for the explained proteins, the gene only for neighbours (size)
+        out["names"] = {str(i): ([nm[a].gene, nm[a].protein, nm[a].species] if a in expl else [nm[a].gene])
+                        for a, i in acc.items() if a in nm and (nm[a].gene or a in expl)}
     out["channels"] = channels
     out["glob"] = glob
     out["meta"] = {"created": dt.date.today().isoformat(), "proteins": int(cases.protein.nunique()), "cases": len(cases),
